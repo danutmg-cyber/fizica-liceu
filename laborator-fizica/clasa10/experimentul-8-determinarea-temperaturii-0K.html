@@ -418,7 +418,6 @@ function startExperiment({number,name,className}) {
     const advance = panel.querySelector('.advance');
     const measurements = [];
     let verifyAnswer;
-    let firstCorrection;
     let reference;
 
     function showReading() {
@@ -449,8 +448,7 @@ function startExperiment({number,name,className}) {
       if (moveFocus) title.focus();
     }
 
-    function ask({heading, text, expression, label, expected, digits, final = false, next}) {
-      const reopen = () => ask({heading, text, expression, label, expected, digits, final, next});
+    function ask({heading, text, expression, label, expected, digits, correction, next}) {
       showStep(heading, text, expression);
       if (heading.startsWith('Pasul 3')) {
         plot.hidden = false;
@@ -472,19 +470,10 @@ function startExperiment({number,name,className}) {
         }
         const value = Number(entry);
         const correct = value === Number(expected.toFixed(digits));
-        if (final && firstCorrection) {
-          const returnTo = firstCorrection;
-          firstCorrection = undefined;
-          plot.hidden = true;
-          returnTo();
-          feedback.textContent = 'Reia de aici calculul. Acesta este primul rezultat intermediar care trebuie corectat.';
+        if (!correct) {
+          feedback.textContent = correction;
           return;
         }
-        if (final && !correct) {
-          feedback.textContent = 'Reia calculul din acest pas. Verifică împărțirea −b/a și semnul abscisei.';
-          return;
-        }
-        if (!correct && !firstCorrection) firstCorrection = reopen;
         next(value);
       };
     }
@@ -513,8 +502,9 @@ function startExperiment({number,name,className}) {
           heading: 'Pasul 6 din 6 · Găsește intersecția cu Ox',
           text: 'Dreapta, prelungită până la Ox, intersectează axa temperaturii în I. Acolo ' +
             symbol + ' = 0 în modelul ideal. Calculează abscisa t₀ din ecuația 0 = at₀ + b.',
-          expression: 't₀ = −b/a = −(' + fmt(b, decimals) + ') / (' + fmt(a, 5) + ')',
-          label: 't₀ (°C)', expected: zero, digits: 2, final: true,
+          expression: 't₀ = −b/a = −(' + fmt(b, decimals) + ' ' + unit + ') / (' + fmt(a, 5) + ' ' + unit + '/°C)',
+          label: 't₀ (°C)', expected: zero, digits: 2,
+          correction: 'Verifică împărțirea −b/a. Panta și ordonata la origine sunt pozitive aici, deci temperatura de intersecție este negativă.',
           next: estimate => {
             estimates[index] = estimate;
             results[index] = {symbol, unit, decimals, equation, measurements, estimate, a, b};
@@ -566,6 +556,7 @@ function startExperiment({number,name,className}) {
         text: 'Scade prima citire din ultima.',
         expression: 'Δ' + symbol + ' = ' + fmt(last.value, decimals) + ' − ' + fmt(first.value, decimals),
         label: 'Δ' + symbol + ' (' + unit + ')', expected: deltaY, digits: decimals,
+        correction: 'Scade prima citire din ultima. Ambele valori sunt în tabelul de măsurători.',
         next: enteredDelta => ask({
           heading: 'Pasul 3 din 6 · Calculează panta a',
           text: 'Panta a arată cu cât crește ' + (index === 0 ? 'presiunea' : 'volumul') +
@@ -574,11 +565,13 @@ function startExperiment({number,name,className}) {
           expression: 'Δt = ' + last.t + ' − ' + first.t + ' = ' + deltaT + ' °C. a = ' +
             fmt(enteredDelta, decimals) + ' / ' + deltaT,
           label: 'a (' + unit + '/°C)', expected: a, digits: 5,
+          correction: 'Împarte variația calculată la diferența de temperatură (100 °C).',
           next: enteredA => ask({
             heading: 'Pasul 4 din 6 · Calculează ordonata la origine b',
             text: 'Folosește coordonatele primului punct și panta calculată. Ordonata b este citirea la 0 °C.',
             expression: 'b = ' + fmt(first.value, decimals) + ' − (' + fmt(enteredA, 5) + ') · ' + first.t,
             label: 'b (' + unit + ')', expected: b, digits: decimals,
+            correction: 'Ordonata b este citirea instrumentului la t = 0 °C. Folosește prima valoare din tabel, în ' + unit + '.',
             next: enteredB => showResult(enteredA, enteredB)
           })
         })
