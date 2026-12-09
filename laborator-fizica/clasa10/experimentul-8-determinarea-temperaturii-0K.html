@@ -20,6 +20,18 @@ output{font-weight:700;font-variant-numeric:tabular-nums}table{width:100%;border
 .progress-wrap{margin:1rem 0}.progress-wrap p{margin:.25rem 0}progress{width:100%;height:.85rem;accent-color:#16794b}
 input:not([type=range]){max-width:100%;padding:.45rem;border:1px solid #6f8991;border-radius:.35rem;font:inherit}
 #questions fieldset{margin:1rem 0;border:1px solid #bfd0da;border-radius:.5rem}#questions label{display:block;margin:.4rem 0}
+
+.experiment-data{background:#e8f4ff;border:1px solid #aacbe1;border-radius:.75rem;padding:.8rem 1rem;margin:1rem 0;font-size:1.2rem;color:#153a54}
+.experiment-data p{margin:.35rem 0}.experiment-data output{display:block;font-size:1.3em}
+.notebook{background:#fff3d8;padding:.7rem 1rem;border-left:4px solid #a55108}
+.table-wrap{overflow-x:auto}.table-wrap table{margin:.55rem 0}.table-wrap caption{text-align:left;font-weight:700}
+#stages>section{scroll-margin-top:1rem}
+@media print{
+  #stage-2{break-before:page}
+  #stages>section.completed[hidden]{display:block!important}
+  #stages button,#stages input,.stage-navigation{display:none!important}
+  .experiment-data,.notebook{print-color-adjust:exact}
+}
 </style>
 <main class="experiment-shell">
 <header class="experiment-header">
@@ -45,10 +57,16 @@ input:not([type=range]){max-width:100%;padding:.45rem;border:1px solid #6f8991;b
     <p id="identification-feedback" role="status"></p>
   </form>
 </section>
+<nav class="stage-navigation" aria-label="Etapele experimentului" hidden><button type="button" class="secondary" data-stage="0">Etapa 1 · Volum constant</button> <button type="button" class="secondary" data-stage="1">Etapa 2 · Presiune constantă</button></nav>
 <div id="stages"></div>
 <section hidden>
   <details id="conclusions">
-    <summary>Concluzii și diagrame</summary><p id="estimates"></p>
+    <summary>Concluzii și diagrame</summary>
+    <div class="experiment-data table-wrap"><table id="estimates">
+      <caption>Rezultatele setului experimental</caption>
+      <thead><tr><th scope="col">Etapă</th><th scope="col">Panta a</th><th scope="col">Ordonata b</th><th scope="col">Ecuația dreptei</th><th scope="col">Intersecția cu Ox</th><th scope="col">T (K)</th></tr></thead><tbody></tbody>
+    </table></div>
+    <p class="notebook"><strong>În caiet.</strong> Copiază tabelul comparativ. Notează ce mărime devine zero în fiecare model și de ce punctele de intersecție provin din extrapolare.</p>
     <p>Compară abscisele obținute în cele două etape. În modelul de gaz ideal, prelungirile celor două drepte întâlnesc axa Ox la aceeași temperatură, <strong>−273,15 °C</strong>, corespunzătoare lui <strong>0 K</strong>. Cele 32 de seturi au citiri și pante diferite. Datele simulate au precizia necesară pentru a obține aceeași abscisă în ambele etape.</p>
     <div class="plots">
       <figure><canvas id="chart-P" width="520" height="340" role="img" aria-label="Diagrama P în funcție de t. Dreapta extrapolată trece prin minus 273,15 grade Celsius. Două segmente verticale sunt marcate P1 și P2."></canvas><figcaption>Volum constant. Segmentele verticale au lungimile P₁ și P₂.</figcaption></figure>
@@ -68,12 +86,18 @@ input:not([type=range]){max-width:100%;padding:.45rem;border:1px solid #6f8991;b
       <li id="r-calculation"></li>
     </ol>
     <p>Valoarea obținută este aproximativ <strong>8,314 J/(mol·K)</strong>. Simulatorul folosește valoarea cunoscută a lui R pentru a genera citirile. Calculul de aici arată cum se determină R din datele unui gaz cu o cantitate de substanță cunoscută.</p>
-    <p>Punctul de la 0 K este obținut prin extrapolare. Un gaz real se poate lichefia înainte de a ajunge în apropierea acestei temperaturi.</p>
+    <h3>De ce 0 K este o limită?</h3>
+    <p><strong>Matematic.</strong> Scriem P = aₚ(t − t₀) sau V = aᵥ(t − t₀), cu aₚ și aᵥ pozitive. Pe axa Ox, ordonata este zero, deci t₀ = −b/a ≈ −273,15 °C. Dacă prelungim dreapta mai la stânga, formula ar da P &lt; 0 sau V &lt; 0, valori incompatibile cu modelul unui gaz în condițiile experimentului. În model, T = t − t₀, deci la intersecție T = 0 K.</p>
+    <p><strong>Fizic.</strong> Zero absolut este limita inferioară a temperaturii termodinamice pentru sistemul studiat. Extrapolarea estimează unde ar ajunge dreapta ideală. Gazul din simulare este măsurat între 0 și 100 °C; intersecția nu este o măsurătoare și nu arată că recipientul ar deveni gol sau că un gaz real și-ar pierde volumul.</p>
+    <h3>Ce se întâmplă cu un gaz real la răcire?</h3>
+    <p><strong>Punctul de lichefiere</strong> este temperatura la care, la o presiune dată, vaporii unei substanțe pure încep să se transforme în lichid. La aceeași presiune, aceasta este și temperatura de fierbere. De exemplu, la presiunea atmosferică normală, vaporii de apă saturați condensează la aproximativ 100 °C.</p>
+    <p>În timpul lichefierii, dacă presiunea rămâne constantă și substanța pură se află în echilibru, temperatura rămâne constantă cât timp coexistă lichidul și vaporii. Sistemul cedează <strong>căldură latentă</strong> către exterior: |Q| = mL, unde m este masa care s-a lichefiat și L este căldura latentă specifică. Energia cedată în acest interval însoțește schimbarea stării de agregare. După lichefierea completă, răcirea reduce temperatura lichidului.</p>
+    <p>În vasul rigid, presiunea se schimbă în timpul răcirii, așa că porțiunea cu lichid și vapori nu urmează în general un palier la temperatură constantă. După apariția lichidului, relația liniară a gazului ideal nu mai descrie întreaga probă. De aceea, un gaz real poate începe să se lichefieze cu mult înainte de 0 K.</p>
   </details>
 </section>
 <section id="evaluation" hidden>
 <h2 tabindex="-1">Verificarea înțelegerii</h2>
-<p>Folosește propriile tabele și grafice. Fiecare răspuns corect valorează 0,50 puncte.</p>
+<p>Folosește propriile tabele și grafice. Primele patru întrebări valorează câte 0,50 puncte. Întrebările 5–7 folosesc datele variantei tale și dau un punctaj separat de departajare, din 3.</p>
 <form id="quiz"><div id="questions"></div><button>Calculează nota</button></form>
 <div id="grade" aria-live="polite"></div>
 <button id="download" type="button" hidden>Descarcă PDF</button>
@@ -145,7 +169,7 @@ function showEvaluation({number, name, className, results}) {
   const quiz = document.querySelector('#quiz');
   const questions = document.querySelector('#questions');
   const download = document.querySelector('#download');
-  const [pressure] = results;
+  const [pressure, volume] = results;
   const fmt = (value, digits) => value.toLocaleString('ro-RO', {
     minimumFractionDigits: digits, maximumFractionDigits: digits
   });
@@ -181,6 +205,24 @@ function showEvaluation({number, name, className, results}) {
       correct:1
     }
   ];
+  const departure = 110 + number;
+  const volumeAt = t => fmt(volume.a * t + volume.b, volume.decimals) + ' L';
+  const distinction = [
+    {
+      prompt:'Setul ' + number + '. Cu cât crește presiunea la o încălzire de 10 °C, la volum constant?',
+      options:[reading(pressure.a), reading(10 * pressure.a), reading(25 * pressure.a)], correct:1
+    },
+    {
+      prompt:'Setul ' + number + '. Ce volum prezice dreapta la ' + departure + ' °C, la presiune constantă?',
+      options:[volumeAt(departure - 10), volumeAt(departure + 10), volumeAt(departure)], correct:2
+    },
+    {
+      prompt:'Setul ' + number + '. La ce temperatură presiunea este egală cu media dintre ' +
+        reading(first) + ' și ' + reading(pressure.measurements[3].value) + '?',
+      options:['37,5 °C','50,0 °C','75,0 °C'], correct:0
+    }
+  ];
+  items.push(...distinction);
   items.forEach(({prompt, options}, index) => {
     const field = document.createElement('fieldset');
     const legend = document.createElement('legend');
@@ -206,7 +248,8 @@ function showEvaluation({number, name, className, results}) {
     const answers = items.map((item, index) => data.get('question-' + index));
     if (answers.some(answer => answer === null)) return;
     const correct = items.map((item, index) => item.correct === Number(answers[index]));
-    const points = correct.filter(Boolean).length * .5;
+    const points = correct.slice(0, 4).filter(Boolean).length * .5;
+    const tieBreak = correct.slice(4).filter(Boolean).length;
     const criteria = [
       ['Măsurători în ambele etape', 2, 2],
       ['Calcule și ecuații verificate', 3, 3],
@@ -215,15 +258,15 @@ function showEvaluation({number, name, className, results}) {
     ];
     const grade = criteria.reduce((sum, [, score]) => sum + score, 0);
     const grades = document.querySelector('#grade');
-    const list = document.createElement('ul');
-    for (const [criterion, score, maximum] of criteria) {
-      const li = document.createElement('li');
-      li.textContent = criterion + ' · ' + fmt(score, 2) + ' / ' + maximum;
-      list.append(li);
-    }
     const total = document.createElement('h3');
     total.textContent = 'Nota finală · ' + fmt(grade, 2) + ' / 10';
-    grades.append(total, list);
+    const scoreTable = document.createElement('table');
+    scoreTable.innerHTML = '<caption>Punctajul verificării</caption><thead><tr><th scope="col">Criteriu</th><th scope="col">Punctaj</th><th scope="col">Maxim</th></tr></thead><tbody></tbody>';
+    for (const [label, score, maximum] of [...criteria, ['Departajare (separat)', tieBreak, 3]]) {
+      const row = scoreTable.tBodies[0].insertRow();
+      for (const cell of [label, fmt(score, 2), maximum]) row.insertCell().textContent = cell;
+    }
+    grades.append(total, scoreTable);
     items.forEach((item, index) => {
       const response = document.createElement('p');
       response.textContent = (index + 1) + '. ' + item.prompt + ' Răspunsul tău: ' +
@@ -242,13 +285,18 @@ function showEvaluation({number, name, className, results}) {
         'Elev: ' + name + ' | Clasa: ' + className + ' | Nr. catalog: ' + number,
         '', 'Nota finală: ' + fmt(grade, 2) + '/10',
         ...criteria.map(([criterion, score, maximum]) => criterion + ': ' +
-          fmt(score, 2) + '/' + maximum)
+          fmt(score, 2) + '/' + maximum),
+        'Departajare (separat): ' + tieBreak + '/3'
       ];
       for (const {symbol, unit, decimals, equation, measurements, estimate} of results) {
         lines.push('', 'Etapa ' + symbol + '-t', 't (°C) | ' + symbol + ' (' + unit + ')',
           ...measurements.map(({t,value}) => t + ' | ' + fmt(value, decimals)),
           equation, 'Intersecția cu Ox: ' + fmt(estimate, 2) + ' °C');
       }
+      lines.push('', 'Rezultate comparate',
+        'Etapă | a | b | t₀ (°C) | T (K)',
+        ...results.map(({symbol,a,b,unit,decimals,estimate}) =>
+          [symbol,fmt(a,5),fmt(b,decimals),fmt(estimate,2),'0,00'].join(' | ') + ' (' + unit + ')'));
       lines.push('', 'Concluzie: 0 K corespunde temperaturii de −273,15 °C.',
         document.querySelector('#r-calculation').textContent, '', 'Verificarea înțelegerii');
       items.forEach((item, index) => lines.push(
@@ -296,14 +344,29 @@ function startExperiment({number,name,className}) {
   const estimates = [];
   const results = [];
   const panels = [];
+  const navigation = document.querySelector('.stage-navigation');
+  function openStage(index) {
+    panels.forEach((panel, position) => panel.hidden = position !== index);
+    [...navigation.querySelectorAll('button')].forEach((button, position) => {
+      button.setAttribute('aria-current', position === index ? 'step' : 'false');
+    });
+    panels[index].querySelector('h2').focus();
+  }
+  navigation.addEventListener('click', event => {
+    const button = event.target.closest('button[data-stage]');
+    if (button) openStage(Number(button.dataset.stage));
+  });
   const conclusions = document.querySelector('#conclusions');
   conclusions.parentElement.hidden = true;
   for (const [index, stage] of stages.entries()) {
     const {symbol, unit, decimals} = stage;
     const panel = document.createElement('section');
+    panel.id = 'stage-' + (index + 1);
     panel.innerHTML = `
-      <h2>Etapa ${index + 1} · ${stage.title}</h2>
+      <h2 tabindex="-1">Etapa ${index + 1} · ${stage.title}</h2>
       <p>${stage.setup} Cantitatea de gaz ideal rămâne constantă. Urmează pașii de măsurare și calcul de mai jos.</p>
+      <div class="experiment-data">
+      <p><strong>Datele setului ${number}</strong> · μ ≈ ${fmt(amount, 6)} mol · ${index === 0 ? 'V fix = 2,00 L' : 'P fixă = 100,00 kPa'}</p>
       <div class="controls">
         <label>Temperatura gazului <input type="range" min="0" max="100" step="1" value="20"></label>
         <div>Termometru <output class="temperature"></output></div>
@@ -312,11 +375,13 @@ function startExperiment({number,name,className}) {
 
       </div>
       <p class="status measurements" role="status"></p>
-      <table aria-label="Măsurătorile etapei ${index + 1}"><thead><tr><th scope="col">t (°C)</th><th scope="col">${symbol} (${unit})</th></tr></thead><tbody></tbody></table>
+      <table aria-label="Măsurătorile etapei ${index + 1}"><caption>Măsurători înregistrate</caption><thead><tr><th scope="col">t (°C)</th><th scope="col">${symbol} (${unit})</th></tr></thead><tbody></tbody></table>
+      </div>
 
       <div class="workflow">
         <h3 class="step-title" tabindex="-1"></h3>
         <p class="step-text"></p>
+        <p class="notebook"><strong>În caiet.</strong> <span class="notebook-text"></span></p>
         <figure class="experimental-plot" hidden>
           <canvas width="640" height="320" role="img"></canvas>
           <figcaption>Punctele portocalii reprezintă măsurătorile tale. Linia verde continuă reprezintă dreapta calculată în intervalul măsurat. Linia punctată o prelungește până la intersecția I cu axa Ox.</figcaption>
@@ -362,7 +427,18 @@ function startExperiment({number,name,className}) {
       reading.textContent = fmt(read(stage, t), decimals) + ' ' + unit;
     }
 
+    const notes = [
+      'Scrie numărul setului și ce mărime rămâne constantă. Desenează tabelul cu temperatura t și citirea instrumentului, cu unități. După fiecare măsurare, completează un rând.',
+      'Scrie formula pentru Δ' + symbol + ', înlocuiește prima și ultima citire și trece rezultatul cu unitatea.',
+      'Scrie Δt și a = Δ' + symbol + '/Δt, cu unitatea ' + unit + '/°C. Marchează pe grafic baza Δt și înălțimea Δ' + symbol + '.',
+      'Notează punctul de la t = 0 °C și calculează b = ' + symbol + ' − at. Scrie ce reprezintă b.',
+      'Scrie ecuația numerică și precizează unitățile lui t și ' + symbol + '.',
+      'Pune ' + symbol + ' = 0, calculează t₀ = −b/a și notează punctul I(t₀; 0). Scrie că este o extrapolare.'
+    ];
     function showStep(heading, text, expression, moveFocus = true) {
+      const step = /^Pasul ([1-6])/.exec(heading);
+      panel.querySelector('.notebook-text').textContent = step ? notes[Number(step[1]) - 1] :
+        'Notează estimarea cu unitate și mărimea care devine zero pe axa Ox.';
       title.textContent = heading;
       instruction.textContent = text;
       formula.textContent = expression;
@@ -376,6 +452,13 @@ function startExperiment({number,name,className}) {
     function ask({heading, text, expression, label, expected, digits, final = false, next}) {
       const reopen = () => ask({heading, text, expression, label, expected, digits, final, next});
       showStep(heading, text, expression);
+      if (heading.startsWith('Pasul 3')) {
+        plot.hidden = false;
+        const canvas = plot.querySelector('canvas');
+        plot.querySelector('figcaption').textContent = 'Triunghiul arată creșterea verticală Δ' + symbol + ' și variația orizontală Δt. Panta este raportul dintre ele.';
+        canvas.setAttribute('aria-label', 'Graficul măsurătorilor cu triunghiul pantei, de bază Δt și înălțime Δ' + symbol + '.');
+        drawExperimental(canvas, stage, measurements, reference.a, reference.b, false);
+      }
       panel.querySelector('.answer-label').textContent = label;
       panel.querySelector('.precision').textContent =
         'Scrie cu ' + digits + ' zecimale, inclusiv zerourile finale. Poți folosi un calculator.';
@@ -422,17 +505,20 @@ function startExperiment({number,name,className}) {
       advance.onclick = () => {
         plot.hidden = false;
         const canvas = plot.querySelector('canvas');
+        plot.querySelector('figcaption').textContent = 'Linia punctată prelungește dreapta până la intersecția I cu Ox. Triunghiul albastru indică variațiile folosite pentru calculul pantei.';
         canvas.setAttribute('aria-label', 'Diagrama experimentală ' + symbol +
           '–t cu cele cinci măsurători și prelungirea dreptei până la punctul I de pe axa Ox.');
         drawExperimental(canvas, stage, measurements, reference.a, reference.b);
         ask({
           heading: 'Pasul 6 din 6 · Găsește intersecția cu Ox',
-          text: 'Observă pe grafic punctul I. Calculează abscisa t₀ folosind coeficienții tăi.',
+          text: 'Dreapta, prelungită până la Ox, intersectează axa temperaturii în I. Acolo ' +
+            symbol + ' = 0 în modelul ideal. Calculează abscisa t₀ din ecuația 0 = at₀ + b.',
           expression: 't₀ = −b/a = −(' + fmt(b, decimals) + ') / (' + fmt(a, 5) + ')',
           label: 't₀ (°C)', expected: zero, digits: 2, final: true,
           next: estimate => {
             estimates[index] = estimate;
-            results[index] = {symbol, unit, decimals, equation, measurements, estimate};
+            results[index] = {symbol, unit, decimals, equation, measurements, estimate, a, b};
+            panel.classList.add('completed');
             showStep('Rezultatul etapei ' + (index + 1),
               'Notează punctul de intersecție cu Ox. Aceasta este estimarea ta pentru zero absolut.',
               equation + '   |   I(' + fmt(estimate, 2) + ' °C; 0 ' + unit + ')');
@@ -442,15 +528,19 @@ function startExperiment({number,name,className}) {
               advance.hidden = true;
               if (index === 0) {
                 setProgress(3, 'Etapa 2 · Presiune constantă');
-                panels[1].hidden = false;
-                panels[1].querySelector('.step-title').focus();
+                navigation.hidden = false;
+                openStage(1);
               } else {
                 setProgress(4, 'Concluzii');
                 conclusions.parentElement.hidden = false;
                 conclusions.open = true;
-                document.querySelector('#estimates').textContent =
-                  'Din graficul P–t ai estimat ' + fmt(estimates[0], 2) +
-                  ' °C. Din graficul V–t ai estimat ' + fmt(estimates[1], 2) + ' °C.';
+                const summaryRows = document.querySelector('#estimates tbody');
+                results.forEach(({symbol,unit,decimals,a,b,equation,estimate}) => {
+                  const row = summaryRows.insertRow();
+                  const values = [symbol + '–t', fmt(a,5) + ' ' + unit + '/°C', fmt(b,decimals) + ' ' + unit,
+                    equation, 'I(' + fmt(estimate,2) + ' °C; 0 ' + unit + ')', fmt(estimate-zero,2)];
+                  for (const value of values) row.insertCell().textContent = value;
+                });
                 showGasConstant(pressureSample, stages[0].fixed, amount, estimates[0]);
                 conclusions.querySelector('summary').focus();
                 showEvaluation({number,name,className,results});
@@ -478,13 +568,15 @@ function startExperiment({number,name,className}) {
         label: 'Δ' + symbol + ' (' + unit + ')', expected: deltaY, digits: decimals,
         next: enteredDelta => ask({
           heading: 'Pasul 3 din 6 · Calculează panta a',
-          text: 'Împarte variația calculată la diferența de temperatură.',
+          text: 'Panta a arată cu cât crește ' + (index === 0 ? 'presiunea' : 'volumul') +
+            ' la o creștere a temperaturii cu 1 °C. În coordonatele graficului, tg α = a = Δ' + symbol +
+            '/Δt, unde α este unghiul dreptei cu sensul pozitiv al axei Ox, raportat la scările axelor. Unghiul văzut pe ecran depinde de scările desenului.',
           expression: 'Δt = ' + last.t + ' − ' + first.t + ' = ' + deltaT + ' °C. a = ' +
             fmt(enteredDelta, decimals) + ' / ' + deltaT,
           label: 'a (' + unit + '/°C)', expected: a, digits: 5,
           next: enteredA => ask({
             heading: 'Pasul 4 din 6 · Calculează ordonata la origine b',
-            text: 'Folosește coordonatele primului punct și panta calculată.',
+            text: 'Folosește coordonatele primului punct și panta calculată. Ordonata b este citirea la 0 °C.',
             expression: 'b = ' + fmt(first.value, decimals) + ' − (' + fmt(enteredA, 5) + ') · ' + first.t,
             label: 'b (' + unit + ')', expected: b, digits: decimals,
             next: enteredB => showResult(enteredA, enteredB)
@@ -523,8 +615,9 @@ function startExperiment({number,name,className}) {
     guideMeasurement();
   }
 
-  function drawExperimental(canvas, stage, measurements, a, b) {
+  function drawExperimental(canvas, stage, measurements, a, b, extrapolate = true) {
     const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     const crossing = -b / a;
     const first = measurements[0].t;
     const last = measurements.at(-1).t;
@@ -532,7 +625,7 @@ function startExperiment({number,name,className}) {
     const right = 603;
     const top = 24;
     const bottom = 266;
-    const minT = Math.floor(crossing / 50) * 50;
+    const minT = extrapolate ? Math.floor(crossing / 50) * 50 : 0;
     const maxT = last + 20;
     const maxY = Math.max(a * last + b, ...measurements.map(point => point.value));
     const tickY = stage.symbol === 'P' ? (maxY > 220 ? 50 : 25) : (maxY > 4.4 ? 1 : 0.5);
@@ -577,13 +670,21 @@ function startExperiment({number,name,className}) {
     label(stage.symbol + ' (' + stage.unit + ')', x(0) - 8, 17, 'right');
     label('t (°C)', right, bottom + 45, 'right');
 
-    line(x(crossing), bottom, x(first), y(a * first + b), '#07675f', 2.5, [7, 5]);
+    if (extrapolate) line(x(crossing), bottom, x(first), y(a * first + b), '#07675f', 2.5, [7, 5]);
     line(x(first), y(a * first + b), x(last), y(a * last + b), '#07675f', 2.5);
+    const yFirst = y(a * first + b);
+    const yLast = y(a * last + b);
+    line(x(first), yFirst, x(last), yFirst, '#3853a0', 1.5, [3, 3]);
+    line(x(last), yFirst, x(last), yLast, '#3853a0', 1.5, [3, 3]);
+    label('Δt', (x(first) + x(last)) / 2, yFirst + 19, 'center');
+    label('Δ' + stage.symbol, x(last) - 7, (yFirst + yLast) / 2, 'right');
     for (const {t, value} of measurements) {
       point(x(t), y(value), '#a64b13', 4.5);
     }
-    point(x(crossing), bottom, '#07675f', 4.5);
-    label('I', x(crossing) + 6, bottom - 9);
+    if (extrapolate) {
+      point(x(crossing), bottom, '#07675f', 4.5);
+      label('I', x(crossing) + 6, bottom - 9);
+    }
   }
  
   function draw(stage) {
