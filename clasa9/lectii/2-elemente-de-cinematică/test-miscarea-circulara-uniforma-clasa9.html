@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test · Mișcarea circulară uniformă · Clasa a IX-a</title>
+<style>
+:root{color-scheme:light;--ink:#172e43;--accent:#0b6861;--line:#cbdde5;--paper:#fff;--muted:#415d70}
+*{box-sizing:border-box}body{margin:0;background:#eff5f7;color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+main{width:min(100% - 1.5rem,1040px);margin:1rem auto 3rem}header,section,.bar{border-radius:1rem;padding:clamp(1rem,3vw,2rem);margin-bottom:1rem}
+header{background:#12354c;color:white}header p{margin:0}h1{font-size:clamp(1.7rem,5vw,3rem);line-height:1.13;margin:.25rem 0}h2,h3{line-height:1.25;margin-top:0}
+section,.bar{background:var(--paper);border:1px solid var(--line)}label{display:block;font-weight:600}
+input,select,button{font:inherit}input,select{width:100%;min-width:0;padding:.6rem;border:1px solid #7994a5;border-radius:.45rem;background:white;color:var(--ink)}
+button{min-height:44px;background:var(--accent);border:0;border-radius:.5rem;color:white;padding:.55rem .85rem;font-weight:650;cursor:pointer}
+button.secondary{color:#124442;background:#e3f0ef}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a34a08;outline-offset:2px}
+[hidden]{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1rem}
+.formula,.data{background:#edf6fb;border-left:4px solid #4290a1;padding:.7rem 1rem;margin:.75rem 0}
+.formula-list p{margin:.35rem 0}.formula-list math{font-size:1.13em}
+fieldset{min-width:0;border:1px solid var(--line);border-radius:.7rem;padding:.85rem;margin:.85rem 0}
+legend{font-weight:700;padding:0 .35rem;max-width:100%}.entry{display:grid;grid-template-columns:minmax(0,9rem) auto auto;gap:.45rem;justify-content:start;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.65rem 1rem}
+
+canvas{display:block;width:min(100%,370px);height:auto;margin:auto;background:#f2f8fb;border-radius:.8rem}dl{margin:0}dt{font-weight:650}dd{margin:0 0 .45rem;font-variant-numeric:tabular-nums}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.45rem;border-bottom:1px solid var(--line)}th{background:#edf6fb}
+dialog{max-width:min(90vw,32rem);border:1px solid var(--line);border-radius:.8rem;padding:1.2rem;color:var(--ink)}dialog::backdrop{background:#12354cbb}.muted{color:var(--muted)}
+@media print{body{background:white}main{width:100%;margin:0}header,#setup,#review,#live,#work,#bar,#report button{display:none!important}#report{border:0;padding:0}tr{break-inside:avoid}thead{display:table-header-group}}
+</style>
+</head>
+<body>
+<main>
+<header><p>Fizică · Clasa a IX-a</p><h1>Mișcarea circulară uniformă</h1><p>Test de evaluare · Durată recomandată 45 de minute</p></header>
+<section id="setup">
+<h2>Datele elevului</h2>
+<form id="identify">
+<div class="grid">
+<label>Numele și prenumele<input name="student" required maxlength="100" autocomplete="name"></label>
+<label>Clasa<input name="className" required maxlength="20" placeholder="IX A"></label>
+<label>Numărul din catalog<input name="catalog" type="number" min="1" max="31" step="1" required></label>
+</div>
+<p><strong>Avertisment.</strong> Copierea, decuparea și lipirea sunt blocate în timpul testului. Dacă schimbi fila sau părăsești fereastra, vei vedea un avertisment și vei putea continua.</p>
+<button type="submit">Începe testul</button>
+<p id="setup-message" role="status"></p>
+</form>
+</section>
+<div id="bar" class="bar" hidden><span id="candidate"></span><span id="progress"></span><span id="integrity-warning" role="status"></span></div>
+<section id="review">
+<h2>Reamintire · Lecțiile 17, 18 și 19</h2>
+<div class="grid">
+<div><h3>17 · Perioadă, frecvență, radian</h3><div class="formula formula-list"><p>T = <math><mfrac><mtext>Δt</mtext><mtext>N</mtext></mfrac></math></p><p>ν = <math><mfrac><mtext>N</mtext><mtext>Δt</mtext></mfrac></math> = <math><mfrac><mtext>1</mtext><mtext>T</mtext></mfrac></math></p><p>ν = <math><mfrac><mtext>n</mtext><mtext>60</mtext></mfrac></math> pentru n în rot/min</p><p>|Δφ| = <math><mfrac><mtext>s</mtext><mtext>r</mtext></mfrac></math></p><p>1 rotație = 2π rad</p></div></div>
+<div><h3>18 · Viteză și coordonată unghiulară</h3><div class="formula formula-list"><p>ω = <math><mfrac><mtext>Δφ</mtext><mtext>Δt</mtext></mfrac></math></p><p>φ = φ₀ + ωΔt</p><p>|ω| = <math><mfrac><mtext>2π</mtext><mtext>T</mtext></mfrac></math> = 2πν</p><p>v = |ω|r = <math><mfrac><mtext>2πr</mtext><mtext>T</mtext></mfrac></math></p></div></div>
+<div><h3>19 · Accelerație centripetă</h3><div class="formula formula-list"><p>a<sub>c</sub> = v|ω| = <math><mfrac><mtext>v²</mtext><mtext>r</mtext></mfrac></math> = ω²r</p><p>a<sub>c</sub> = <math><mfrac><mtext>4π²r</mtext><mtext>T²</mtext></mfrac></math></p><p>În MCU a<sub>t</sub> = 0.</p><p><strong>a<sub>t</sub> este accelerația tangențială.</strong> Ea arată cât de repede crește sau scade modulul vitezei. În mișcarea circulară uniformă, modulul vitezei rămâne constant, deci a<sub>t</sub> = 0. Direcția vitezei se schimbă permanent datorită accelerației centripete a<sub>c</sub>, orientată spre centrul cercului.</p></div></div>
+</div>
+<p>În test, sensul antiorar este pozitiv. Pentru rotația în sens orar, ω și Δφ sunt negative. Coordonata φ se calculează fără reducere la o singură rotație, dacă enunțul nu cere altfel.</p>
+</section>
+<section id="live">
+<h2>Simulare · Urmărește punctul pe cerc</h2>
+<div class="grid">
+<canvas id="orbit" width="370" height="300" role="img" aria-label="Punct pe cerc, cu vectorul viteză tangent la cerc și accelerația orientată spre centru."></canvas>
+<div>
+<dl>
+<dt>Timpul scurs t</dt><dd id="sim-time"></dd>
+<dt>Coordonata unghiulară φ</dt><dd id="sim-angle"></dd>
+<dt>Poziția față de centru (x, y)</dt><dd id="sim-position"></dd>
+<dt>Lungimea arcului parcurs s</dt><dd id="sim-distance"></dd>
+</dl>
+<p>T = 24 s și r = 1 m. Modulele vitezei și accelerației rămân constante. Urmărește cum se schimbă direcția lor. Coordonatele afișate sunt aproximative.</p>
+<div class="row"><button id="simulate" type="button">Pornește</button><button id="reset-sim" class="secondary" type="button">Revino la început</button></div>
+</div>
+</div>
+</section>
+<form id="work" hidden>
+<section>
+<h2>Subiecte</h2>
+<p>Plan orientativ din cele 45 de minute: <strong>5 min</strong> pentru reamintire și simulare, <strong>10 min</strong> pentru I, <strong>12 min</strong> pentru II, <strong>14 min</strong> pentru III și <strong>4 min</strong> pentru verificare.</p>
+<p>Scrie calculele în caiet și introdu în test doar valorile numerice. Când răspunsul conține π sau π², introdu doar coeficientul cerut. Fiecare dintre cele 18 cerințe valorează 0,50 p. Se acordă 1 p din oficiu.</p>
+</section>
+<div id="problems"></div>
+<section><button type="submit">Predă testul</button></section>
+</form>
+<section id="report" hidden>
+<h2 tabindex="-1">Rezultatul testului</h2>
+<p id="report-student"></p><p id="score"></p><p id="report-status"></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Răspunsul elevului</th><th scope="col">Răspuns corect</th><th scope="col">Puncte</th></tr></thead><tbody id="report-rows"></tbody></table></div>
+<p><button id="print" type="button">Tipărește / Salvează PDF</button></p>
+</section>
+
+<dialog id="submit-check" aria-labelledby="submit-title">
+<h2 id="submit-title">Predai testul?</h2>
+<p>Răspunsurile vor fi evaluate.</p>
+<div class="row"><button id="submit-cancel" class="secondary" type="button" autofocus>Continuă lucrul</button><button id="submit-confirm" type="button">Confirmă predarea</button></div>
+</dialog>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = value => new Intl.NumberFormat('ro-RO', {maximumFractionDigits:2, useGrouping:false}).format(value);
+const storageKey = 'test-mcu-clasa9-v1';
+const problemNodes = $('problems');
+let attempt;
+let items = [];
+let outside = false;
+let resumeRequired = false;
+
+function makeVariant(number) {
+  const period = [2, 4, 5, 10, 20, 25][(number - 1) % 6];
+  const turns = number + 4;
+  const radiusFactor = 1 + (number - 1) % 8;
+  const radius = period ** 2 * radiusFactor / 100;
+  const rotationFactor = 1 + (number - 1) % 5;
+  const elapsed = period * rotationFactor / 2;
+  const phi0 = (1 + (number - 1) % 4) / 2;
+  const innerRadius = 4 + 4 * ((number - 1) % 4);
+  const outerRadius = 2 * innerRadius;
+  const omega = (number + 1) / 2;
+  const vInner = omega * innerRadius;
+  const numeric = (prompt, unit, expected) => ({prompt, unit, expected});
+  const choice = (prompt, options, expected) => ({prompt, options, expected});
+  return [
+    {title:'I · Perioadă, frecvență și arc', data:
+      'Un punct se mișcă uniform pe un cerc de rază r = ' + fmt(radius) + ' m și efectuează ' +
+      turns + ' rotații în ' + turns * period + ' s.',
+     items:[
+      numeric('Calculează perioada T.', 's', period),
+      numeric('Calculează frecvența ν.', 'Hz', 1 / period),
+      numeric('Exprimă turația n.', 'rot/min', 60 / period),
+      numeric('Calculează modulul unghiului parcurs în N rotații. Introdu coeficientul lui π.', 'π rad', 2 * turns),
+      numeric('Calculează distanța parcursă într-o jumătate de rotație. Introdu coeficientul lui π.', 'π m', radius),
+      choice('Ce se repetă după o perioadă?', ['Poziția și vectorul viteză','Doar lungimea totală a arcului parcurs','Doar modulul vitezei'],0)
+     ]},
+    {title:'II · Viteză și coordonată unghiulară', data:
+      'Un punct se rotește în sens orar, cu perioada T = ' + period + ' s și raza r = ' +
+      fmt(radius) + ' m. La t = 0, φ₀ = ' + fmt(phi0) + 'π rad. Analizează intervalul Δt = ' +
+      fmt(elapsed) + ' s. Folosește sensul antiorar ca sens pozitiv.',
+     items:[
+      numeric('Calculează ω cu semn. Introdu coeficientul lui π.', 'π rad/s', -2 / period),
+      numeric('Calculează Δφ cu semn. Introdu coeficientul lui π.', 'π rad', -rotationFactor),
+      numeric('Calculează coordonata finală φ, fără reducere la o rotație. Introdu coeficientul lui π.', 'π rad', phi0 - rotationFactor),
+      numeric('Calculează modulul vitezei liniare v. Introdu coeficientul lui π.', 'π m/s', 2 * period * radiusFactor / 100),
+      numeric('Calculează lungimea arcului parcurs în Δt. Introdu coeficientul lui π.', 'π m', radius * rotationFactor),
+      choice('Cum este orientată viteza instantanee?', ['Spre centru','Tangent la cerc, în sensul mișcării','Radial, spre exterior'],1)
+     ]},
+    {title:'III · Accelerație centripetă și comparație', data:
+      'Pe același disc rigid se află punctele A și B, la distanțele rₐ = ' + innerRadius +
+      ' m și rᵦ = ' + outerRadius + ' m față de centru. Punctul A are viteza liniară vₐ = ' +
+      fmt(vInner) + 'π m/s.',
+     items:[
+      numeric('Dedu modulul vitezei unghiulare a discului. Introdu coeficientul lui π.', 'π rad/s', omega),
+      numeric('Calculează modulul vitezei liniare a punctului B. Introdu coeficientul lui π.', 'π m/s', omega * outerRadius),
+      numeric('Calculează accelerația centripetă a punctului A. Introdu coeficientul lui π².', 'π² m/s²', omega ** 2 * innerRadius),
+      numeric('Calculează accelerația centripetă a punctului B. Introdu coeficientul lui π².', 'π² m/s²', omega ** 2 * outerRadius),
+      choice('În ce direcție este orientat vectorul accelerație centripetă?', ['Tangent la cerc','Spre exterior','De-a lungul razei, către centru'],2),
+      choice('Ce se întâmplă cu accelerația centripetă dacă ω se dublează și raza rămâne fixă?', ['Se dublează','Devine de patru ori mai mare','Rămâne aceeași'],1)
+     ]}
+  ];
+}
+
+function save() {
+  try { sessionStorage.setItem(storageKey, JSON.stringify(attempt)); } catch {}
+}
+function restore() {
+  try { return JSON.parse(sessionStorage.getItem(storageKey)); } catch { return null; }
+}
+
+function renderProblems() {
+  const groups = makeVariant(attempt.catalog);
+  items = [];
+  problemNodes.replaceChildren();
+  groups.forEach(group => {
+    const section = document.createElement('section');
+    const heading = document.createElement('h2');
+    heading.textContent = group.title;
+    const data = document.createElement('p');
+    data.className = 'data';
+    data.textContent = group.data;
+    section.append(heading, data);
+    group.items.forEach(item => {
+      const index = items.push(item) - 1;
+      const field = document.createElement('fieldset');
+      const legend = document.createElement('legend');
+      legend.id = 'question-' + index;
+      legend.textContent = (index + 1) + '. ' + item.prompt;
+      field.append(legend);
+      const input = document.createElement(item.options ? 'select' : 'input');
+      input.id = 'answer-' + index;
+      input.value = attempt.answers[index] || '';
+      input.setAttribute('aria-labelledby', legend.id);
+      if (item.options) {
+        input.add(new Option('Alege răspunsul', ''));
+        item.options.forEach((value, i) => input.add(new Option(value, String(i))));
+        input.value = attempt.answers[index] || '';
+        field.append(input);
+      } else {
+        input.inputMode = 'decimal';
+        input.autocomplete = 'off';
+        input.maxLength = 16;
+        const unit = document.createElement('span');
+        unit.id = 'unit-' + index;
+        unit.textContent = item.unit;
+        input.setAttribute('aria-describedby', unit.id);
+        const row = document.createElement('div');
+        row.className = 'entry';
+        row.append(input, keyButton(',', 'Introdu virgula', input), keyButton('+ / −', 'Schimbă semnul', input));
+        field.append(row, unit);
+      }
+      input.addEventListener('input', () => {
+        attempt.answers[index] = input.value;
+        save();
+        updateProgress();
+      });
+      section.append(field);
+    });
+    problemNodes.append(section);
+  });
+}
+
+function keyButton(text, label, input) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'secondary';
+  button.textContent = text;
+  button.setAttribute('aria-label', label);
+  button.addEventListener('click', () => {
+    if (text === ',') {
+      if (!/[.,]/.test(input.value)) {
+        const caret = Math.max(input.selectionStart, /^[+−-]/.test(input.value) ? 1 : 0);
+        input.setRangeText(',', caret, caret, 'end');
+      }
+    } else {
+      input.value = /^[−-]/.test(input.value) ? input.value.slice(1) : '−' + input.value.replace(/^\+/, '');
+    }
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+  });
+  return button;
+}
+
+function updateProgress() {
+  const count = attempt.answers.filter(value => value && value.trim()).length;
+  $('progress').textContent = count + ' / ' + items.length + ' completate';
+}
+function candidate() {
+  return attempt.student + ' · ' + attempt.className + ' · Varianta ' + attempt.catalog;
+}
+function begin() {
+  $('setup').hidden = true;
+  $('candidate').textContent = candidate();
+  renderProblems();
+  if (attempt.reason) {
+    showReport();
+    return;
+  }
+  $('bar').hidden = $('work').hidden = false;
+  updateProgress();
+}
+$('identify').addEventListener('submit', event => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  const student = data.get('student').trim();
+  const className = data.get('className').trim();
+  const catalog = Number(data.get('catalog'));
+  if (!student || !className || !Number.isInteger(catalog) || catalog < 1 || catalog > 31) {
+    $('setup-message').textContent = 'Completează numele, clasa și un număr de catalog între 1 și 31.';
+    return;
+  }
+  attempt = {student,className,catalog,answers:Array(18).fill('')};
+  save();
+  begin();
+});
+
+function activeIntegrity() {
+  return Boolean(attempt && !attempt.reason);
+}
+for (const kind of ['copy', 'cut', 'paste', 'drop']) {
+  document.addEventListener(kind, event => {
+    if (activeIntegrity()) event.preventDefault();
+  });
+}
+function leave() {
+  if (!activeIntegrity() || outside) return;
+  outside = true;
+  resumeRequired = true;
+  $('integrity-warning').textContent = '';
+}
+function returnToTest() {
+  if (!activeIntegrity() || document.hidden) return;
+  outside = false;
+  if (resumeRequired) {
+    resumeRequired = false;
+    $('integrity-warning').textContent = 'Ai părăsit fereastra testului. Poți continua lucrul.';
+  }
+}
+document.addEventListener('visibilitychange', () => document.hidden ? leave() : returnToTest());
+window.addEventListener('blur', leave);
+window.addEventListener('focus', returnToTest);
+$('work').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!$('submit-check').open) $('submit-check').showModal();
+});
+$('submit-cancel').addEventListener('click', () => $('submit-check').close());
+$('submit-confirm').addEventListener('click', () => {
+  finish('Test predat de elev.');
+});
+function finish(reason) {
+  if (attempt.reason) return;
+  attempt.reason = reason;
+  save();
+  showReport();
+}
+function showReport() {
+  pause();
+  $('bar').hidden = $('work').hidden = $('review').hidden = $('live').hidden = true;
+  if ($('submit-check').open) $('submit-check').close();
+  let grade = 1;
+  const rows = $('report-rows');
+  rows.replaceChildren();
+  items.forEach((item, index) => {
+    const raw = attempt.answers[index] || '';
+    const normalized = raw.trim().replace(',', '.').replace('−', '-');
+    const correct = item.options ? normalized !== '' && Number(normalized) === item.expected :
+      /^[+-]?(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(normalized) &&
+      Math.abs(Number(normalized) - item.expected) < 1e-8;
+    if (correct) grade += .5;
+    const row = rows.insertRow();
+    const response = item.options && raw ? item.options[Number(raw)] : raw;
+    const key = item.options ? item.options[item.expected] : fmt(item.expected) + ' ' + item.unit;
+    for (const cell of [(index + 1) + '. ' + item.prompt, response || '—', key, correct ? '0,50' : '0']) {
+      row.insertCell().textContent = cell;
+    }
+  });
+  $('report-student').textContent = candidate();
+  $('score').textContent = 'Nota: ' + fmt(grade) + ' / 10 (include 1 p din oficiu).';
+  $('report-status').textContent = attempt.reason;
+  $('report').hidden = false;
+  $('report').querySelector('h2').focus();
+}
+$('print').addEventListener('click', () => window.print());
+
+const canvas = $('orbit');
+const ctx = canvas.getContext('2d');
+const simOmega = 2 * Math.PI / 24;
+let simTime = 0;
+let frame;
+let previous;
+const display = new Intl.NumberFormat('ro-RO', {minimumFractionDigits:2, maximumFractionDigits:2});
+function renderOrbit() {
+  const angle = simOmega * simTime;
+  const x = Math.cos(angle);
+  const y = Math.sin(angle);
+  const cx = 180, cy = 146, radius = 95;
+  const px = cx + radius * x, py = cy - radius * y;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function line(a,b,c,d,color,width = 1) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+    ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.stroke();
+  }
+  function arrow(dx, dy, length, color, label) {
+    const endX = px + dx * length, endY = py + dy * length;
+    line(px,py,endX,endY,color,3);
+    const angle = Math.atan2(dy,dx);
+    for (const side of [-.5,.5]) {
+      line(endX,endY,endX-9*Math.cos(angle+side),endY-9*Math.sin(angle+side),color,2);
+    }
+    ctx.fillStyle = color;
+    ctx.fillText(label,endX+5,endY-5);
+  }
+  line(42,cy,321,cy,'#9bb6c5');
+  line(cx,23,cx,269,'#9bb6c5');
+  ctx.font = '15px system-ui'; ctx.fillStyle = '#29485e';
+  ctx.fillText('x',325,cy+4);ctx.fillText('y',cx+8,26);ctx.fillText('O',cx+6,cy+18);
+  ctx.strokeStyle = '#45869b'; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.arc(cx,cy,radius,0,2*Math.PI); ctx.stroke();
+  line(cx,cy,px,py,'#719ca8');
+  arrow(-y,-x,49,'#075b54','v');
+  arrow(-x,y,42,'#9c410b','a_c');
+  ctx.fillStyle = '#12354c'; ctx.beginPath(); ctx.arc(px,py,6,0,2*Math.PI); ctx.fill();
+  $('sim-time').textContent = display.format(simTime) + ' s';
+  $('sim-angle').textContent = display.format(angle) + ' rad';
+  $('sim-position').textContent = '(' + display.format(x) + ' m; ' + display.format(y) + ' m)';
+  $('sim-distance').textContent = display.format(angle) + ' m';
+}
+function animate(now) {
+  if (previous !== undefined) simTime += Math.min((now - previous) / 1000, .1);
+  previous = now;
+  renderOrbit();
+  frame = requestAnimationFrame(animate);
+}
+function pause() {
+  cancelAnimationFrame(frame);
+  frame = previous = undefined;
+  $('simulate').textContent = 'Pornește';
+}
+$('simulate').addEventListener('click', () => {
+  if (frame !== undefined) pause();
+  else {
+    $('simulate').textContent = 'Pauză';
+    frame = requestAnimationFrame(animate);
+  }
+});
+$('reset-sim').addEventListener('click', () => {
+  pause();
+  simTime = 0;
+  renderOrbit();
+});
+renderOrbit();
+attempt = restore();
+if (attempt) begin();
+</script>
+</body>
+</html>
