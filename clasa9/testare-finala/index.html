@@ -1,1 +1,124 @@
-
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testare finală · Fizică, clasa a IX-a</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f8;color:#142e44;font:clamp(17px,2vw,20px)/1.55 system-ui}
+main{max-width:48rem;margin:auto;padding:clamp(14px,4vw,36px)}
+header,footer,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+a{color:#1255a1;text-underline-offset:4px}h1,h2{line-height:1.22;text-wrap:balance}h1{font-size:clamp(1.7rem,5vw,2.4rem)}h2{font-size:1.25em}
+section,article{background:white;border:1px solid #d4e0ea;border-radius:18px;padding:clamp(15px,4vw,32px);margin:20px 0}
+button,label{font:inherit;border-radius:10px;padding:.65em .9em;cursor:pointer}
+button{color:white;background:#154da0;border:0;font-weight:650}button.light{background:#e5edf7;color:#123963}
+label{display:flex;align-items:center;gap:.7em;border:2px solid #d4e0ea;margin:.55em 0}
+label:has(:checked){background:#eaf3ff;border-color:#1857ac}input{width:1.15em;height:1.15em;flex:none;accent-color:#154da0}
+:focus-visible{outline:3px solid #c75c00;outline-offset:3px}
+fieldset{border:0;min-width:0;margin:1.3em 0;padding:0}legend{font-size:1.13em;font-weight:650;padding:0 0 .45em}
+progress{width:100%;accent-color:#00766d}small,footer{font-size:.87em}strong{color:#00675e}
+.wrong{border-left:6px solid #b44b12}.right{border-left:6px solid #00766d}
+p{margin:.75em 0}article h2{margin:.4em 0}#error{color:#9e3211}footer{margin-top:2rem}
+@media print{header,button,nav{display:none}body{background:white;font-size:11pt}article{break-inside:avoid;padding:10px}}
+</style>
+<link rel="stylesheet" href="../sectiuni.css">
+</head>
+<body class="ix exam"><main>
+<header class="topline"><a href="../index.html">← Clasa a IX-a</a><a href="../recapitulare-finala/">Recapitulare</a></header>
+<div class="split"><div class="identity9"><h1><small>Clasa a IX-a</small>Testare finală</h1><img src="../pendul.svg" alt=""></div>
+<section id="intro">
+<strong>Autoevaluare · 18 întrebări</strong>
+<p>Rezolvă câte două cerințe din fiecare dintre cele nouă capitole. Sunt incluse și două întrebări din capitolul opțional de mecanică cerească.</p>
+<p>Alege un singur răspuns la fiecare întrebare. Primești 5 puncte pentru fiecare răspuns corect și 10 puncte din oficiu. Poți reveni asupra răspunsurilor înainte de finalizare.</p>
+<p>La final vei vedea punctajul și explicațiile. Dacă reîncarci pagina, testul se reia de la început.</p>
+<button id="start">Începe testul →</button>
+</section>
+</div>
+<section id="test" hidden>
+<strong id="topic"></strong>
+<p id="position" tabindex="-1"></p>
+<progress id="progress" max="18" value="0" aria-label="Întrebări rezolvate"></progress>
+<fieldset id="choices"></fieldset>
+<p role="alert" id="error"></p>
+<nav><button class="light" id="prev">← Înapoi</button><button id="next">Continuă →</button></nav>
+</section>
+<div id="review" hidden>
+<section><h2 id="score" tabindex="-1"></h2><p id="count"></p>
+<nav><button id="retry">Reia testul</button><button class="light" id="print">Imprimă / Salvează PDF</button></nav></section>
+<div id="solutions"></div>
+</div>
+<noscript>Activează JavaScript pentru a rezolva testul.</noscript>
+<footer>Prof. Dănuț Andronie <a href="mailto:danutmg@gmail.com">danutmg@gmail.com</a></footer>
+</main>
+<script>
+'use strict';
+const chapters=['Noțiuni introductive','Cinematică','Principiile mecanicii newtoniene','Legi de conservare','Echilibru mecanic','Siguranță rutieră','Mecanică cerească · opțional','Mecanica fluidelor','Probleme recapitulative'];
+// Enunț, opțiuni, indicele de la zero al răspunsului corect, explicație.
+const items=[
+ ['Un fir are lungimea de 3,5 cm. Cât măsoară în metri?',['0,35 m','0,035 m','0,0035 m'],1,'1 cm = 0,01 m. Prin urmare, 3,5 cm = 0,035 m.'],
+ ['O balanță goală indică de fiecare dată 4 g. Ce faci înainte să măsori masa unui obiect?',['Repet măsurarea de zece ori','Rotunjesc la gram','Reglez balanța la zero'],2,'Abaterea de zero este sistematică. Repetarea măsurării nu o elimină.'],
+ ['Un corp pornește din repaus cu accelerația constantă de 3 m/s². Ce viteză are după 4 s?',['12 m/s','7 m/s','24 m/s'],0,'v = v₀ + at = 0 + 3 · 4 = 12 m/s.'],
+ ['În mișcarea circulară uniformă, cum este orientată accelerația?',['Tangent la cerc','Spre centrul cercului','Dinspre centru spre exterior'],1,'Direcția vitezei se schimbă continuu. Accelerația centripetă are modulul v²/R și este orientată spre centru.'],
+ ['O cutie de 4 kg este trasă orizontal cu 18 N. Frecarea de 6 N se opune mișcării. Forțele verticale se echilibrează. Ce accelerație are cutia?',['6 m/s²','4,5 m/s²','3 m/s²'],2,'Forța rezultantă este 18 − 6 = 12 N. Accelerația este F/m = 12/4 = 3 m/s².'],
+ ['Când împingi un perete cu palma, unde acționează forța de reacțiune la forța exercitată de palmă?',['Asupra palmei','Tot asupra peretelui','Asupra podelei'],0,'Peretele exercită asupra palmei o forță egală în modul și de sens opus. Cele două forțe acționează asupra unor corpuri diferite.'],
+ ['Un corp de 2 kg cade din repaus de la 5 m. Neglijează aerul și ia g = 10 m/s². Ce energie cinetică are imediat înainte de impact?',['50 J','100 J','20 J'],1,'Energia potențială pierdută devine energie cinetică. E = mgh = 2 · 10 · 5 = 100 J.'],
+ ['Două cărucioare identice se ciocnesc și rămân unite. Primul avea 4 m/s, iar celălalt era în repaus. Impulsul total se conservă. Ce viteză au împreună?',['2 m/s','4 m/s','0 m/s'],0,'Din m · 4 + m · 0 = 2m · v rezultă v = 2 m/s.'],
+ ['O forță de 30 N acționează perpendicular pe o cheie, la 20 cm de axă. Care este modulul momentului forței?',['600 N·m','150 N·m','6 N·m'],2,'Brațul este 0,20 m. M = F · b = 30 · 0,20 = 6 N·m.'],
+ ['Ce condiții trebuie să îndeplinească un corp rigid liber, inițial în repaus, pentru a rămâne în echilibru?',['Doar rezultanta forțelor să fie nulă','Rezultanta forțelor și momentul rezultant să fie nule','Doar momentul rezultant să fie nul'],1,'Echilibrul implică atât absența accelerării centrului de masă, cât și absența accelerării unghiulare.'],
+ ['Un automobil circulă cu 72 km/h. În cele 0,8 s până la începerea frânării, viteza rămâne constantă. Ce distanță parcurge?',['16 m','20 m','57,6 m'],0,'72 km/h = 20 m/s. Distanța de reacție este 20 · 0,8 = 16 m.'],
+ ['Dacă viteza inițială se dublează, cum se modifică distanța de frânare până la oprire, la aceeași decelerație constantă?',['Se dublează','Rămâne aceeași','Crește de patru ori'],2,'Din 0 = v₀² − 2|a|d rezultă d = v₀²/(2|a|). Dublarea vitezei multiplică distanța de frânare cu patru.'],
+ ['Un satelit se află pe o orbită circulară în jurul Pământului. Ce forță îi asigură accelerația centripetă dacă neglijăm alte corpuri și atmosfera?',['Forța de frecare','Atracția gravitațională a Pământului','O forță de propulsie continuă'],1,'Gravitația este orientată spre centrul Pământului și schimbă direcția vitezei orbitale.'],
+ ['Doi sateliți au orbite circulare în jurul aceleiași planete. Raza celei de-a doua orbite este de patru ori mai mare. Cum se compară perioadele?',['T₂ = 2T₁','T₂ = 4T₁','T₂ = 8T₁'],2,'Legea a treia a lui Kepler dă (T₂/T₁)² = (r₂/r₁)³ = 64. Raportul perioadelor este 8.'],
+ ['Cu cât depășește presiunea apei la 2 m adâncime presiunea de la suprafață? Folosește ρ = 1 000 kg/m³ și g = 10 m/s².',['20 kPa','2 kPa','200 kPa'],0,'Δp = ρgh = 1 000 · 10 · 2 = 20 000 Pa = 20 kPa.'],
+ ['În 30 s se colectează 6 L de apă. Care este debitul volumic mediu?',['5 L/s','0,2 L/s','180 L/s'],1,'Q = V/Δt = 6/30 = 0,2 L/s, adică 0,0002 m³/s.'],
+ ['Un motor ridică uniform un corp de 20 kg la 3 m în 4 s. Care este puterea utilă medie pentru g = 10 m/s²?',['150 W','600 W','240 W'],0,'Lucrul mecanic util este mgh = 600 J. Puterea medie este 600 J / 4 s = 150 W.'],
+ ['Un bloc de 2 kg pornește cu 6 m/s pe o suprafață orizontală. Frecarea de 4 N este singura forță orizontală. După ce distanță se oprește?',['3 m','6 m','9 m'],2,'Energia cinetică inițială este mv²/2 = 36 J. Frecarea efectuează lucrul −4d. Din 4d = 36 rezultă d = 9 m.']
+];
+const el=id=>document.getElementById(id);
+function add(parent,tag,text){
+ const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+}
+let index,answers;
+function render(){
+ const [prompt,options]=items[index];
+ el('topic').textContent=chapters[Math.floor(index/2)];
+ el('position').textContent='Întrebarea '+(index+1)+' din '+items.length;
+ el('error').textContent='';
+ const box=el('choices');box.replaceChildren();add(box,'legend',prompt);
+ options.forEach((text,i)=>{
+  const label=add(box,'label',text),radio=document.createElement('input');
+  radio.type='radio';radio.name='answer';radio.checked=answers[index]===i;
+  radio.onchange=()=>{answers[index]=i;el('progress').value=answers.filter(Number.isInteger).length;el('error').textContent=''};
+  label.prepend(radio);
+ });
+ el('prev').hidden=index===0;
+ el('next').textContent=index===items.length-1?'Finalizează testul':'Continuă →';
+ el('position').focus();
+}
+function start(){
+ answers=[];index=0;el('progress').value=0;
+ el('intro').hidden=el('review').hidden=true;el('test').hidden=false;render();
+}
+function finish(){
+ let correct=0;el('solutions').replaceChildren();
+ items.forEach(([prompt,options,key,why],i)=>{
+  const ok=answers[i]===key;if(ok)correct++;
+  const card=add(el('solutions'),'article','');card.className=ok?'right':'wrong';
+  add(card,'small',chapters[Math.floor(i/2)]+' · '+(ok?'Corect, 5 p':'Incorect, 0 p'));
+  add(card,'h2',(i+1)+'. '+prompt);add(card,'p','Ai ales „'+options[answers[i]]+'”.');
+  if(!ok)add(card,'strong','Răspuns corect — '+options[key]);
+  add(card,'p',why);
+ });
+ el('score').textContent=(10+5*correct)+' / 100 de puncte';
+ el('count').textContent='Răspunsuri corecte — '+correct+' din '+items.length+'. Punctajul include 10 puncte din oficiu.';
+ el('test').hidden=true;el('review').hidden=false;el('score').focus();window.scrollTo(0,0);
+}
+el('start').onclick=el('retry').onclick=start;
+el('prev').onclick=()=>{if(index>0){index--;render()}};
+el('next').onclick=()=>{
+ if(!Number.isInteger(answers[index])){el('error').textContent='Alege un răspuns pentru a continua.';return}
+ if(index===items.length-1)finish();else{index++;render()}
+};
+el('print').onclick=()=>window.print();
+</script>
+</body></html>
