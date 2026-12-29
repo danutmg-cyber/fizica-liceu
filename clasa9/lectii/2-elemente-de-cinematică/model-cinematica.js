@@ -40,7 +40,7 @@ if(sim){
  const w=2*Math.PI/k,c=Math.cos(w*t),s=Math.sin(w*t),R=14*u,X=230+R*c,Y=104-R*s;
  const arrow=(dx,dy,color)=>`<g transform="translate(${X} ${Y}) rotate(${Math.atan2(dy,dx)*180/Math.PI})"><path d="M0 0H43M34 -6L43 0L34 6" fill="none" stroke="${color}" stroke-width="3"/></g>`;
  g=`<circle cx="230" cy="104" r="${R}" stroke="#88acbd" stroke-width="2" fill="none"/>`+line(230,104,X,Y)+label(215,109,'O')+arrow(-s,-c,'#175ab0')+arrow(-c,s,'#ba3044')+dot(X,Y);
- info=`φ = ${fmt(w*t)} rad · ω ≈ ${fmt(w)} rad/s · v ≈ ${fmt(w*u)} m/s · a_cp ≈ ${fmt(w*w*u)} m/s²`;
+ info=`φ = ${fmt(w*t)} rad\nω ≈ ${fmt(w)} rad/s\nv ≈ ${fmt(w*u)} m/s\na_cp ≈ ${fmt(w*w*u)} m/s²`;
  }else{
  const x=z=>back?u*Math.min(z,8-z):u*z+k*z*z/2;
  const velocity=sim.querySelector('select')?.value==='v';
@@ -51,7 +51,7 @@ if(sim){
  line(48,60,48,184)+line(48,Y(0),450,Y(0))+label(4,77,fmt(hi))+label(4,180,fmt(lo))+label(49,56,velocity?'v (m/s)':'x (m)')+label(420,202,'t (s)')+
  `<polyline stroke="#156294" stroke-width="3" fill="none" points="${xs.map((z,i)=>[48+i*390/160,Y(z)].join(',')).join(' ')}"/>`+dot(48+t*390/8,Y(y(t)));
  for(let j=0;j<=8;j+=2)g+=label(44+j*390/8,201,j);
- info=`x₀ = 0 m · x = ${fmt(x(t))} m · `+(back?`d = ${fmt(u*t)} m`:`v = ${fmt(u+k*t)} m/s`);
+ info=`x₀ = 0 m\nx = ${fmt(x(t))} m\n`+(back?`d = ${fmt(u*t)} m`:`v = ${fmt(u+k*t)} m/s`);
  }
  svg.innerHTML=g;sim.querySelector('.kin-data').textContent=info;
  }
