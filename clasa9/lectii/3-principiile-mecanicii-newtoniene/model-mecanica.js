@@ -48,14 +48,14 @@ if(sim){
  g=line(30,112,530,112);
  for(let j=0;j<=18;j+=3)g+=line(45+25*j,112,45+25*j,121)+text(45+25*j,144,j+' m');
  g+=dot(X,98)+text(X,70,'B');
- info=`x = ${fmt(x)} m · v = ${fmt(v+a*t)} m/s · a = ${fmt(a)} m/s²`;
+ info=`x = ${fmt(x)} m\nv = ${fmt(v+a*t)} m/s\na = ${fmt(a)} m/s²`;
  if(l==='23'){
  const A=280-12*f*t*t/4,B=280+12*x;
  g=line(30,112,530,112)+dot(A-12,99,12,'#24629c')+dot(B+12,99)+text(A-12,60,'A')+text(B+12,60,'B')+arrow(A-12,79,180,f*6+10)+arrow(B+12,79,0,f*6+10);
- info=`Fₐ = −${f} N · Fᵦ = ${f} N · aₐ = −${fmt(f/2)} m/s² · aᵦ = ${fmt(a)} m/s²`;
+ info=`Fₐ = −${f} N\nFᵦ = ${f} N\naₐ = −${fmt(f/2)} m/s²\naᵦ = ${fmt(a)} m/s²`;
  }
- if(l==='24'){g+=line(45+25*f*t,86,45+25*f*t,116,'#24629c');info+=` · x′ = ${fmt(m*t)} m`}
- if(['25','26','27'].includes(l))info+=` · g = 10 m/s² · Frecare = ${fmt(friction)} N`;
+ if(l==='24'){g+=line(45+25*f*t,86,45+25*f*t,116,'#24629c');info+=`\nx′ = ${fmt(m*t)} m`}
+ if(['25','26','27'].includes(l))info+=`\ng = 10 m/s²\nFrecare = ${fmt(friction)} N`;
  }else if(spring){
  const F=f*t/100*(l==='30'?.01:1),dl=l==='29'?F/m:F/m*1000;
  const end=240+dl*(l==='29'?30:1.5);
@@ -63,17 +63,17 @@ if(sim){
  if(l==='29')g+=line(45,90,end,90);
  else for(let j=0;j<20;j++)g+=line(45+j*(end-45)/20,90+(j%2?14:-14),45+(j+1)*(end-45)/20,90+(j%2?-14:14));
  g+=dot(end,90)+arrow(end,90,0,15+F*5)+text(240,164,'Lungimea inițială');
- info=`F = ${fmt(F)} N · Δl = ${fmt(dl)} mm`+(l==='29'?` · σ = ${fmt(F/m)} MPa`:l==='30'?' · g = 10 m/s²':'');
+ info=`F = ${fmt(F)} N\nΔl = ${fmt(dl)} mm`+(l==='29'?`\nσ = ${fmt(F/m)} MPa`:l==='30'?'\ng = 10 m/s²':'');
  }else if(l==='31'){
  const phi=t*f/m,R=15*m,X=280+R*Math.cos(phi),Y=92-R*Math.sin(phi);
  g=`<circle cx="280" cy="92" r="${R}" stroke="#598398" fill="none" stroke-width="2"/>`+dot(280,92,3)+dot(X,Y,7)+arrow(X,Y,180-phi*180/Math.PI,R);
- info=`F centripetă = ${fmt(f*f/m)} N · ω = ${fmt(f/m)} rad/s`;
+ info=`F centripetă = ${fmt(f*f/m)} N\nω = ${fmt(f/m)} rad/s`;
  }else{
  const h=f*t/100,r=l==='32'?1+(f-1)*t/100:1+h;
  const X=80+(l==='32'?55:78)*r;
  g=dot(80,92,l==='32'?15:78,'#256590')+dot(X,92,9)+arrow(X,92,180,12+20/r**2);
  if(l==='32')g+=arrow(80,92,0,12+20/r**2);
- info=l==='32'?`r = ${fmt(r)} m · F ≈ ${fmt(66.7*m/r**2)} pN`:`h = ${fmt(h)} R · g = ${fmt(10/r**2)} N/kg · G = ${fmt(10*m/r**2)} N`;
+ info=l==='32'?`r = ${fmt(r)} m\nF ≈ ${fmt(66.7*m/r**2)} pN`:`h = ${fmt(h)} R\ng = ${fmt(10/r**2)} N/kg\nG = ${fmt(10*m/r**2)} N`;
  }
  svg.innerHTML=g;sim.querySelector('.kin-data').textContent=info;
  }
