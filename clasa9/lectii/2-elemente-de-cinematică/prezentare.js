@@ -1,5 +1,28 @@
 'use strict';
 (()=>{
+ const main=document.querySelector('main');
+ let bar=main.querySelector('.kin-bar');
+ if(!bar){
+  bar=document.createElement('div');
+  bar.className='kin-bar no-print';
+  bar.innerHTML='<button type="button" aria-label="Micșorează textul">A−</button><button type="button" aria-label="Mărește textul">A+</button><button type="button" aria-pressed="false">Tablă</button>';
+  main.prepend(bar);
+ }
+ const oldToggle=document.getElementById('mcu-board-toggle');
+ if(oldToggle)oldToggle.hidden=true;
+ let zoom=1,board=false;
+const [minus,plus,toggle]=bar.querySelectorAll('button');
+function scale(){
+ document.documentElement.style.setProperty('--kin-size',zoom);
+ document.body.classList.toggle('kin-board',board);
+ if(oldToggle)document.body.classList.toggle('mcu-board',board);
+ toggle.setAttribute('aria-pressed',board);
+ window.dispatchEvent(new Event('resize'));
+}
+minus.onclick=()=>{zoom=Math.max(.85,zoom-.1);scale()};
+plus.onclick=()=>{zoom=Math.min(2,zoom+.1);scale()};
+toggle.onclick=()=>{board=!board;scale()};
+
  const words=/(?<!\p{L})(?:sistem(?:ul)? de referință|mișcare[a]?(?: rectilinie| circulară| mecanică| curbilinie)?(?: uniform(?:ă| variată))?|vitez(?:ă|a|ei)(?: scalară| liniară| unghiulară| medie| instantanee| inițială| finală){0,2}|accelerați(?:a|e|ei)(?: centripetă| medie| instantanee)?|vector(?:ul)? de poziție|deplasare(?:a)?|distanț(?:a|ă)(?: totală)?|traiectori(?:a|e)|poziți(?:a|e)(?: inițială| finală)?|timp(?:ul)?(?: de frânare| de oprire| mediu)?|perioad(?:a|ă)|frecvenț(?:a|ă)|raz(?:a|ă)|unghi(?:ul)?|panta|aria|originea|sensul|calculează|determină|compară|explică|reprezintă grafic|transformă|exprimă|află|precizează|identifică|construiește|deduceți|scrie)(?!\p{L})/giu;
  const number=String.raw`\d+(?:[ \u00a0]\d{3})*(?:[.,]\d+)?`;
  const symbol=String.raw`(?:Δ?[a-zA-Zπνωφταθ][⃗₀-₉ₘₓᵧ²³]*)`;

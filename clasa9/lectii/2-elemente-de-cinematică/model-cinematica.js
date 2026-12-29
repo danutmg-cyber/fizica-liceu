@@ -70,17 +70,6 @@ const bar=document.createElement('div');
 bar.className='kin-bar no-print';
 bar.innerHTML='<a href="index.html">‹ Capitol</a><button aria-label="Micșorează textul">A−</button><button aria-label="Mărește textul">A+</button><button aria-pressed="false">Tablă</button>';
 main.prepend(bar);
-let zoom=1,board=false;
-const [minus,plus,toggle]=bar.querySelectorAll('button');
-function scale(){
- document.documentElement.style.setProperty('--kin-size',zoom);
- document.body.classList.toggle('kin-board',board);
- toggle.setAttribute('aria-pressed',board);
- window.dispatchEvent(new Event('resize'));
-}
-minus.onclick=()=>{zoom=Math.max(.85,zoom-.1);scale()};
-plus.onclick=()=>{zoom=Math.min(2,zoom+.1);scale()};
-toggle.onclick=()=>{board=!board;scale()};
 if(!pages.length)return;
 const menu=document.createElement('select');
 menu.setAttribute('aria-label','Pagina lecției');
