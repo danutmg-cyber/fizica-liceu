@@ -18,19 +18,19 @@
    ['Variația impulsului (kg·m/s)',5*v,'Înmulțește masa cu modulul variației vitezei.'],['Forța rezultantă medie (N)',50*v/t,'Împarte modulul variației impulsului la durată.']]
   ];
  }
- let fields=[],key;
+ const session=window.sesiuneFisa(nr);
+ let fields=[];
  function save(){
-  try{localStorage.setItem(key,JSON.stringify(fields.map(([input])=>input.value)))}
-  catch{$('status').textContent='Salvarea locală nu este disponibilă.'}
+  session.write('answers',JSON.stringify(fields.map(([input])=>input.value)));
  }
  nr.oninput=()=>{
   const n=nr.valueAsNumber;
   $('work').hidden=true;$('tasks').replaceChildren();$('score').textContent='';fields=[];
   if(!Number.isInteger(n)||n<1||n>32){$('status').textContent='Introdu un număr întreg între 1 și 32.';return}
-  key='rutier-v1-'+sheet+'-'+n;
+  if(!session.open(n))return;
   let stored=[];
-  try{stored=JSON.parse(localStorage.getItem(key)||'[]')||[]}catch{}
-  $('status').textContent='Fișa '+sheet+' · Nr. '+n+'. Răspunsurile se păstrează în acest browser. Pe un dispozitiv comun folosește un profil separat.';
+  try{stored=JSON.parse(session.read('answers')||'[]')||[]}catch{}
+  $('status').textContent='Fișa '+sheet+' · Nr. '+n+' din catalog.';
   for(const [title,statement,...rows] of problems(n)){
    const section=document.createElement('section');section.className='task';
    section.innerHTML=`<h2>${title}</h2><p>${statement}</p>`;
