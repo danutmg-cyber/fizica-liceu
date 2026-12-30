@@ -102,7 +102,10 @@
  const catalog=document.getElementById('catalog9');
  const direct=document.createElement('a');
  direct.className='lesson-button direct';direct.href='fise.html';direct.textContent='Fișe individuale · 1–32';
- catalog.querySelector('.cards').before(direct);
+ // Keep the chapter header and navigation as the only two grid items.
+ const actions=document.createElement('div');
+ actions.append(direct);
+ catalog.querySelector('.cards').prepend(actions);
  for(const [i,page] of pages.entries()){
   const solution=page.querySelector('.problem-solution');
   const box=document.createElement('details');
