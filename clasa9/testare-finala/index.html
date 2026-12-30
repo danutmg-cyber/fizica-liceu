@@ -22,15 +22,29 @@ p{margin:.75em 0}article h2{margin:.4em 0}#error{color:#9e3211}footer{margin-top
 @media print{header,button,nav{display:none}body{background:white;font-size:11pt}article{break-inside:avoid;padding:10px}}
 </style>
 <link rel="stylesheet" href="../sectiuni.css">
+<style>
+#variants{margin:1em 0}
+#variants small{display:block;line-height:1.4;margin-top:.2em}
+#variants label:has(:checked){background:#e8f7ef;border-color:#157443}
+#variants input{accent-color:#157443}
+#intro p{font-size:.94em}
+#test,#intro,.identity9{min-width:0}
+#variantName{font-weight:650;color:#126346}
+@media print{#review nav{display:none}}
+</style>
 </head>
 <body class="ix exam"><main>
 <header class="topline"><a href="../index.html">← Clasa a IX-a</a><a href="../recapitulare-finala/">Recapitulare</a></header>
 <div class="split"><div class="identity9"><h1><small>Clasa a IX-a</small>Testare finală</h1><img src="../pendul.svg" alt=""></div>
 <section id="intro">
-<strong>Autoevaluare · 18 întrebări</strong>
-<p>Rezolvă câte două cerințe din fiecare dintre cele nouă capitole. Sunt incluse și două întrebări din capitolul opțional de mecanică cerească.</p>
-<p>Alege un singur răspuns la fiecare întrebare. Primești 5 puncte pentru fiecare răspuns corect și 10 puncte din oficiu. Poți reveni asupra răspunsurilor înainte de finalizare.</p>
-<p>La final vei vedea punctajul și explicațiile. Dacă reîncarci pagina, testul se reia de la început.</p>
+<strong>18 întrebări · 100 de puncte</strong>
+<fieldset id="variants">
+<legend>Alege varianta testului</legend>
+<label><input type="radio" name="variant" id="standard" checked><span><strong>Standard</strong><small>Fără mecanică cerească. Include patru probleme recapitulative.</small></span></label>
+<label><input type="radio" name="variant" id="extended"><span><strong>Extinsă</strong><small>Câte două întrebări din fiecare capitol, inclusiv din mecanică cerească.</small></span></label>
+</fieldset>
+<p>Alege un singur răspuns la fiecare întrebare. Primești <b>5 puncte</b> pentru fiecare răspuns corect și <b>10 puncte din oficiu</b>.</p>
+<p>Poți modifica răspunsurile până la finalizare. La final vezi punctajul și explicațiile. Dacă reîncarci pagina, pierzi răspunsurile.</p>
 <button id="start">Începe testul →</button>
 </section>
 </div>
@@ -43,8 +57,8 @@ p{margin:.75em 0}article h2{margin:.4em 0}#error{color:#9e3211}footer{margin-top
 <nav><button class="light" id="prev">← Înapoi</button><button id="next">Continuă →</button></nav>
 </section>
 <div id="review" hidden>
-<section><h2 id="score" tabindex="-1"></h2><p id="count"></p>
-<nav><button id="retry">Reia testul</button><button class="light" id="print">Imprimă / Salvează PDF</button></nav></section>
+<section><p id="variantName"></p><h2 id="score" tabindex="-1"></h2><p id="count"></p>
+<nav><button id="retry">Reia aceeași variantă</button><button class="light" id="change">Schimbă varianta</button><button class="light" id="print">Imprimă / Salvează PDF</button></nav></section>
 <div id="solutions"></div>
 </div>
 <noscript>Activează JavaScript pentru a rezolva testul.</noscript>
@@ -54,7 +68,7 @@ p{margin:.75em 0}article h2{margin:.4em 0}#error{color:#9e3211}footer{margin-top
 'use strict';
 const chapters=['Noțiuni introductive','Cinematică','Principiile mecanicii newtoniene','Legi de conservare','Echilibru mecanic','Siguranță rutieră','Mecanică cerească · opțional','Mecanica fluidelor','Probleme recapitulative'];
 // Enunț, opțiuni, indicele de la zero al răspunsului corect, explicație.
-const items=[
+const extendedItems=[
  ['Un fir are lungimea de 3,5 cm. Cât măsoară în metri?',['0,35 m','0,035 m','0,0035 m'],1,'1 cm = 0,01 m. Prin urmare, 3,5 cm = 0,035 m.'],
  ['O balanță goală indică de fiecare dată 4 g. Ce faci înainte să măsori masa unui obiect?',['Repet măsurarea de zece ori','Rotunjesc la gram','Reglez balanța la zero'],2,'Abaterea de zero este sistematică. Repetarea măsurării nu o elimină.'],
  ['Un corp pornește din repaus cu accelerația constantă de 3 m/s². Ce viteză are după 4 s?',['12 m/s','7 m/s','24 m/s'],0,'v = v₀ + at = 0 + 3 · 4 = 12 m/s.'],
@@ -78,10 +92,14 @@ const el=id=>document.getElementById(id);
 function add(parent,tag,text){
  const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
 }
-let index,answers;
+const extra=[
+ ['O sanie de 5 kg pornește din repaus. O forță orizontală de 15 N o trage timp de 4 s. Frecarea constantă de 5 N se opune mișcării. Ce viteză atinge sania?',['12 m/s','8 m/s','2 m/s'],1,'Rezultanta orizontală este 15 N − 5 N = 10 N. Împărțind forța rezultantă la masă obținem accelerația de 2 m/s². În 4 s viteza crește cu 8 m/s.'],
+ ['O pompă ridică 30 L de apă la înălțimea de 4 m în 10 s. Ce putere utilă medie dezvoltă? Un litru de apă are masa de 1 kg. Folosește g = 10 m/s².',['1 200 W','12 W','120 W'],2,'Cei 30 L de apă au masa de 30 kg. Energia potențială crește cu 30 · 10 · 4 J = 1 200 J. Împărțind energia la cele 10 s obținem 120 W.']
+];
+let index,answers,items,topics,variant;
 function render(){
  const [prompt,options]=items[index];
- el('topic').textContent=chapters[Math.floor(index/2)];
+ el('topic').textContent=variant+' · '+topics[index];
  el('position').textContent='Întrebarea '+(index+1)+' din '+items.length;
  el('error').textContent='';
  const box=el('choices');box.replaceChildren();add(box,'legend',prompt);
@@ -96,15 +114,27 @@ function render(){
  el('position').focus();
 }
 function start(){
+ const extended=el('extended').checked;
+ variant=extended?'Varianta extinsă':'Varianta standard';
+ const groups=chapters.map((name,i)=>({name,questions:extendedItems.slice(2*i,2*i+2)}));
+ if(!extended){
+  groups[8].questions.push(...extra);
+  groups.splice(6,1);
+ }
+ items=groups.flatMap(group=>group.questions);
+ topics=groups.flatMap(group=>group.questions.map(()=>group.name));
+ el('progress').max=items.length;
+ el('solutions').replaceChildren();
  answers=[];index=0;el('progress').value=0;
  el('intro').hidden=el('review').hidden=true;el('test').hidden=false;render();
 }
 function finish(){
+ el('variantName').textContent=variant;
  let correct=0;el('solutions').replaceChildren();
  items.forEach(([prompt,options,key,why],i)=>{
   const ok=answers[i]===key;if(ok)correct++;
   const card=add(el('solutions'),'article','');card.className=ok?'right':'wrong';
-  add(card,'small',chapters[Math.floor(i/2)]+' · '+(ok?'Corect, 5 p':'Incorect, 0 p'));
+  add(card,'small',topics[i]+' · '+(ok?'Corect, 5 p':'Incorect, 0 p'));
   add(card,'h2',(i+1)+'. '+prompt);add(card,'p','Ai ales „'+options[answers[i]]+'”.');
   if(!ok)add(card,'strong','Răspuns corect — '+options[key]);
   add(card,'p',why);
@@ -114,6 +144,12 @@ function finish(){
  el('test').hidden=true;el('review').hidden=false;el('score').focus();window.scrollTo(0,0);
 }
 el('start').onclick=el('retry').onclick=start;
+el('change').onclick=()=>{
+ el('review').hidden=true;
+ el('intro').hidden=false;
+ el('variants').querySelector(':checked').focus();
+ window.scrollTo(0,0);
+};
 el('prev').onclick=()=>{if(index>0){index--;render()}};
 el('next').onclick=()=>{
  if(!Number.isInteger(answers[index])){el('error').textContent='Alege un răspuns pentru a continua.';return}
