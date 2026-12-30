@@ -30,19 +30,19 @@
    ['Perioada (s)',m*3600,'Transformă orele în secunde.'],['Viteza (km/s)',2*Math.PI/3,'Împarte circumferința orbitei la perioadă.']];
   return {'50':[spin,ellipse,areas,momentum,kepler],'51':[circular,time,escape,energy,weight],'51b':[time,weight,momentum,energy,sync],'51c':[ellipse,kepler,circular,escape,spin]}[sheet];
  }
- let fields=[],key;
+ const session=window.sesiuneFisa(nr);
+ let fields=[];
  function save(){
-  try{localStorage.setItem(key,JSON.stringify(fields.map(([input])=>input.value)))}
-  catch{$('status').textContent='Salvarea locală nu este disponibilă.'}
+  session.write('answers',JSON.stringify(fields.map(([input])=>input.value)));
  }
  nr.oninput=()=>{
   const n=nr.valueAsNumber;
   $('work').hidden=true;$('tasks').replaceChildren();$('score').textContent='';fields=[];
   if(!Number.isInteger(n)||n<1||n>32){$('status').textContent='Introdu un număr întreg între 1 și 32.';return}
-  key='orbite-v1-'+sheet+'-'+n;
+  if(!session.open(n))return;
   let stored=[];
-  try{stored=JSON.parse(localStorage.getItem(key)||'[]')||[]}catch{}
-  $('status').textContent='Fișa '+sheet+' · Nr. '+n+'. Răspunsurile se păstrează în acest browser. Pe un dispozitiv comun folosește un profil separat.';
+  try{stored=JSON.parse(session.read('answers')||'[]')||[]}catch{}
+  $('status').textContent='Fișa '+sheet+' · Nr. '+n+' din catalog.';
   for(const [title,statement,...rows] of problems(n)){
    const section=document.createElement('section');section.className='task';
    section.innerHTML=`<h2>${title}</h2><p>${statement}</p>`;
