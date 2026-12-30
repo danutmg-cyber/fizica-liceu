@@ -53,6 +53,7 @@
   groups.forEach(([first,last,name],i)=>menu.add(new Option(name+' · '+(first===last?first:first+'–'+last),i)));
   const start=Number(location.hash.slice(1));
   menu.selectedIndex=Math.max(0,group(start));
+  const session=window.sesiuneFisa(nr);
   let fields=[];
   function render(){
    const [first,last,name]=groups[menu.selectedIndex],n=nr.valueAsNumber;
@@ -61,9 +62,10 @@
    tasks.replaceChildren();score.textContent='';fields=[];
    document.querySelector('#work').hidden=true;
    if(!Number.isInteger(n)||n<1||n>32){status.textContent='Introdu un număr întreg între 1 și 32.';return}
+   if(!session.open(n))return;
    const data=window.recapTasks(n);
    document.querySelector('#work').hidden=false;
-   status.textContent=name+' · Nr. '+n+' din catalog. Răspunsurile sunt păstrate local în acest browser.';
+   status.textContent=name+' · Nr. '+n+' din catalog.';
    for(let i=first;i<=last;i++){
     const [statement,...rows]=data[i-1];
     const section=document.createElement('section');
@@ -71,12 +73,12 @@
     section.innerHTML='<h2><a href="index.html#pagina-'+i+'">Problema '+i+'</a></h2><p></p>';
     section.querySelector('p').append(format(statement,true));
     for(const [j,[label,value,hint]] of rows.entries()){
-     const key='recap-ix-v1-'+n+'-'+i+'-'+j;
+     const key=i+'-'+j;
      const input=document.createElement('input'),out=document.createElement('output'),row=document.createElement('label');
-     try{input.value=localStorage.getItem(key)||''}catch{}
+     input.autocomplete='off';input.value=session.read(key);
      input.oninput=()=>{
       out.textContent='';score.textContent='';
-      try{localStorage.setItem(key,input.value)}catch{status.textContent='Salvarea locală nu este disponibilă.'}
+      session.write(key,input.value);
      };
      row.append(label+' ',input);section.append(row,out);fields.push({input,value,hint,out});
     }
