@@ -795,7 +795,7 @@ body{
     .choice-grid,
     .parameter-grid,
     .reading-grid{
-        grid-template-columns:1fr;
+        grid-template-columns:minmax(0,1fr);
     }
 
     .actions .btn{
@@ -5005,6 +5005,15 @@ function renderRuler({
 
         });
 
+
+    // Afișăm reperul după ce pagina de citire devine vizibilă.
+    requestAnimationFrame(() => {
+        const viewport = slot.querySelector(".lab-scale-viewport");
+        const object = slot.querySelector(".lab-measured-object");
+        if (!viewport || !object || viewport.scrollWidth <= viewport.clientWidth) return;
+        const end = object.getBoundingClientRect().right;
+        viewport.scrollLeft += end - viewport.getBoundingClientRect().left - viewport.clientWidth / 2;
+    });
 
     const handler =
         event => {
