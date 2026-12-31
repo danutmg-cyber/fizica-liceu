@@ -187,7 +187,7 @@ Timp în afara laboratorului: <b data-monitoring-count="screenAwaySeconds">0</b>
 
 <div class="grid">
 <label class="field">Numărul în catalog
-<input name="catalog" type="number" min="1" max="30" step="1" inputmode="numeric" required>
+<input name="catalog" type="number" min="1" max="32" step="1" inputmode="numeric" required>
 </label>
 
 <label class="field">Set experimental
@@ -654,14 +654,20 @@ const ANGLES=[[30,45],[35,50],[40,55],[45,60],[50,40],[55,35],[60,45],[65,50],[7
 function normalizeClass(x){return String(x||"").trim().toUpperCase().replace(/^9/,"IX").replace(/^(IX)([A-D])$/,"$1 $2").replace(/\s+/g," ")}
 function classIndex(x){return {A:0,B:1,C:2,D:3}[normalizeClass(x).match(/[A-D]$/)?.[0]]??0}
 
+// Fiecare rând conține indicii seturilor pentru numerele 1–32 dintr-o clasă (IX A–D).
 function generateSet(cls,catalog){
- const ci=classIndex(cls),n=Number(catalog),slot=((n-1)*13+ci*17)%120;
+ const ci=classIndex(cls),n=Number(catalog),slot=[
+        [0, 13, 26, 39, 52, 65, 78, 138, 143, 147, 152, 156, 160, 165, 169, 174, 178, 182, 186, 190, 194, 198, 202, 206, 210, 214, 218, 222, 226, 230, 234, 238],
+        [17, 120, 123, 126, 129, 132, 135, 139, 144, 148, 153, 157, 161, 166, 170, 175, 179, 183, 187, 191, 195, 199, 203, 207, 211, 215, 219, 223, 227, 231, 235, 239],
+        [34, 121, 124, 127, 130, 133, 136, 141, 145, 149, 154, 158, 163, 167, 171, 176, 180, 184, 188, 192, 196, 200, 204, 208, 212, 216, 220, 224, 228, 232, 236, 240],
+        [51, 122, 125, 128, 131, 134, 137, 142, 146, 150, 155, 159, 164, 168, 172, 177, 181, 185, 189, 193, 197, 201, 205, 209, 213, 217, 221, 225, 229, 233, 237, 241]
+    ][ci][n - 1];
 
  const trials=[0,1,2,3].map(i=>{
    const [alpha,beta]=ANGLES[(slot+i*3)%ANGLES.length];
 
    /* mase în multipli de 5 g, apropiate de condiția teoretică */
-   const m1g=75+((slot+i*2)%10)*5;
+   const m1g=slot < 120 ? 75+((slot+i*2)%10)*5 : 65+((Math.floor((slot-120)/10)+i*2)%14)*5;
    const m2Ideal=m1g*Math.cos(rad(alpha))/Math.cos(rad(beta));
    const m2g=Math.max(40,Math.round(m2Ideal/5)*5);
 
@@ -686,7 +692,7 @@ $("[data-identification]").onsubmit=e=>{
  const f=new FormData(e.currentTarget);
  const name=String(f.get("name")||"").trim(),cls=normalizeClass(f.get("class")),catalog=Number(f.get("catalog"));
 
- if(name.length<3||!/^IX [A-D]$/.test(cls)||!Number.isInteger(catalog)||catalog<1||catalog>30||!f.get("monitor")||!f.get("identity")){
+ if(name.length<3||!/^IX [A-D]$/.test(cls)||!Number.isInteger(catalog)||catalog<1||catalog>32||!f.get("monitor")||!f.get("identity")){
    fb("id","Completează corect identificarea și confirmările.");return;
  }
 
@@ -1384,7 +1390,7 @@ const c=state.notebook.calculations,a=state.notebook.activity;
  <script>addEventListener("load",()=>setTimeout(()=>print(),300));<\/script>
  </body></html>`);
  try {
-        await globalThis.LaboratorPdfHtml.saveReport(reportHtml,
+        await globalThis.LaboratorPdfHtml.saveReport(reportHtml.replaceAll("ᵧ","_y"),
             `EXP10-${state.session.studentClass.replace(/\s/g,"-")}-${String(state.session.catalogNumber).padStart(2,"0")}.pdf`,
             "Raport EXP10 – Fizică", {class9Evaluation: state.evaluation});
     } catch(error){
