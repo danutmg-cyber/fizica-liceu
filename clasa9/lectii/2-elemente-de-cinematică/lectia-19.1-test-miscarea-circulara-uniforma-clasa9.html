@@ -72,7 +72,7 @@ dialog{max-width:min(90vw,32rem);border:1px solid var(--line);border-radius:.8re
 <section>
 <h2>Subiecte</h2>
 <p>Plan orientativ din cele 45 de minute: <strong>5 min</strong> pentru reamintire și simulare, <strong>10 min</strong> pentru I, <strong>12 min</strong> pentru II, <strong>14 min</strong> pentru III și <strong>4 min</strong> pentru verificare.</p>
-<p>Scrie calculele în caiet și introdu în test doar valorile numerice. Când răspunsul conține π sau π², introdu doar coeficientul cerut. Fiecare dintre cele 18 cerințe valorează 0,50 p. Se acordă 1 p din oficiu.</p>
+<p>Scrie calculele în caiet și introdu în test doar valorile numerice. Când răspunsul conține π sau π², introdu coeficientul sau valoarea numerică totală cu cel puțin două zecimale, fără simbolul π. Poți folosi π ≈ 3,14 sau tasta π a calculatorului. Fiecare dintre cele 18 cerințe valorează 0,50 p. Se acordă 1 p din oficiu.</p>
 </section>
 <div id="problems"></div>
 <section><button type="submit">Predă testul</button></section>
@@ -101,6 +101,19 @@ let items = [];
 let outside = false;
 let resumeRequired = false;
 
+function piResults(item) {
+  if (!item.unit.startsWith('π')) return [];
+  const power = item.unit.startsWith('π²') ? 2 : 1;
+  return [3.14, Math.PI].map(p => item.expected * p ** power);
+}
+
+function numericCorrect(item, normalized) {
+  if (/^[+-]?(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(normalized) &&
+      Math.abs(Number(normalized) - item.expected) < 1e-8) return true;
+  return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(normalized) &&
+    piResults(item).some(value => Math.abs(Number(normalized) - value) <= .005000001);
+}
+
 function makeVariant(number) {
   const period = [2, 4, 5, 10, 20, 25][(number - 1) % 6];
   const turns = number + 4;
@@ -123,8 +136,8 @@ function makeVariant(number) {
       numeric('Calculează perioada T.', 's', period),
       numeric('Calculează frecvența ν.', 'Hz', 1 / period),
       numeric('Exprimă turația n.', 'rot/min', 60 / period),
-      numeric('Calculează modulul unghiului parcurs în N rotații. Introdu coeficientul lui π.', 'π rad', 2 * turns),
-      numeric('Calculează distanța parcursă într-o jumătate de rotație. Introdu coeficientul lui π.', 'π m', radius),
+      numeric('Calculează modulul unghiului parcurs în N rotații.', 'π rad', 2 * turns),
+      numeric('Calculează distanța parcursă într-o jumătate de rotație.', 'π m', radius),
       choice('Ce se repetă după o perioadă?', ['Poziția și vectorul viteză','Doar lungimea totală a arcului parcurs','Doar modulul vitezei'],0)
      ]},
     {title:'II · Viteză și coordonată unghiulară', data:
@@ -132,11 +145,11 @@ function makeVariant(number) {
       fmt(radius) + ' m. La t = 0, φ₀ = ' + fmt(phi0) + 'π rad. Analizează intervalul Δt = ' +
       fmt(elapsed) + ' s. Folosește sensul antiorar ca sens pozitiv.',
      items:[
-      numeric('Calculează ω cu semn. Introdu coeficientul lui π.', 'π rad/s', -2 / period),
-      numeric('Calculează Δφ cu semn. Introdu coeficientul lui π.', 'π rad', -rotationFactor),
-      numeric('Calculează coordonata finală φ, fără reducere la o rotație. Introdu coeficientul lui π.', 'π rad', phi0 - rotationFactor),
-      numeric('Calculează modulul vitezei liniare v. Introdu coeficientul lui π.', 'π m/s', 2 * period * radiusFactor / 100),
-      numeric('Calculează lungimea arcului parcurs în Δt. Introdu coeficientul lui π.', 'π m', radius * rotationFactor),
+      numeric('Calculează ω cu semn.', 'π rad/s', -2 / period),
+      numeric('Calculează Δφ cu semn.', 'π rad', -rotationFactor),
+      numeric('Calculează coordonata finală φ, fără reducere la o rotație.', 'π rad', phi0 - rotationFactor),
+      numeric('Calculează modulul vitezei liniare v.', 'π m/s', 2 * period * radiusFactor / 100),
+      numeric('Calculează lungimea arcului parcurs în Δt.', 'π m', radius * rotationFactor),
       choice('Cum este orientată viteza instantanee?', ['Spre centru','Tangent la cerc, în sensul mișcării','Radial, spre exterior'],1)
      ]},
     {title:'III · Accelerație centripetă și comparație', data:
@@ -144,10 +157,10 @@ function makeVariant(number) {
       ' m și rᵦ = ' + outerRadius + ' m față de centru. Punctul A are viteza liniară vₐ = ' +
       fmt(vInner) + 'π m/s.',
      items:[
-      numeric('Dedu modulul vitezei unghiulare a discului. Introdu coeficientul lui π.', 'π rad/s', omega),
-      numeric('Calculează modulul vitezei liniare a punctului B. Introdu coeficientul lui π.', 'π m/s', omega * outerRadius),
-      numeric('Calculează accelerația centripetă a punctului A. Introdu coeficientul lui π².', 'π² m/s²', omega ** 2 * innerRadius),
-      numeric('Calculează accelerația centripetă a punctului B. Introdu coeficientul lui π².', 'π² m/s²', omega ** 2 * outerRadius),
+      numeric('Dedu modulul vitezei unghiulare a discului.', 'π rad/s', omega),
+      numeric('Calculează modulul vitezei liniare a punctului B.', 'π m/s', omega * outerRadius),
+      numeric('Calculează accelerația centripetă a punctului A.', 'π² m/s²', omega ** 2 * innerRadius),
+      numeric('Calculează accelerația centripetă a punctului B.', 'π² m/s²', omega ** 2 * outerRadius),
       choice('În ce direcție este orientat vectorul accelerație centripetă?', ['Tangent la cerc','Spre exterior','De-a lungul razei, către centru'],2),
       choice('Ce se întâmplă cu accelerația centripetă dacă ω se dublează și raza rămâne fixă?', ['Se dublează','Devine de patru ori mai mare','Rămâne aceeași'],1)
      ]}
@@ -192,10 +205,10 @@ function renderProblems() {
       } else {
         input.inputMode = 'decimal';
         input.autocomplete = 'off';
-        input.maxLength = 16;
+        input.maxLength = 24;
         const unit = document.createElement('span');
         unit.id = 'unit-' + index;
-        unit.textContent = item.unit;
+        unit.textContent = item.unit.startsWith('π') ? 'Coeficient pentru ' + item.unit + ' sau valoare în ' + item.unit.split(' ')[1] : item.unit;
         input.setAttribute('aria-describedby', unit.id);
         const row = document.createElement('div');
         row.className = 'entry';
@@ -327,12 +340,12 @@ function showReport() {
     const raw = attempt.answers[index] || '';
     const normalized = raw.trim().replace(',', '.').replace('−', '-');
     const correct = item.options ? normalized !== '' && Number(normalized) === item.expected :
-      /^[+-]?(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(normalized) &&
-      Math.abs(Number(normalized) - item.expected) < 1e-8;
+      numericCorrect(item, normalized);
     if (correct) grade += .5;
     const row = rows.insertRow();
     const response = item.options && raw ? item.options[Number(raw)] : raw;
-    const key = item.options ? item.options[item.expected] : fmt(item.expected) + ' ' + item.unit;
+    const key = item.options ? item.options[item.expected] : fmt(item.expected) + ' ' + item.unit +
+      [...new Set(piResults(item).map(fmt))].map(x => ' sau ' + x + ' ' + item.unit.split(' ')[1]).join('');
     for (const cell of [(index + 1) + '. ' + item.prompt, response || '—', key, correct ? '0,50' : '0']) {
       row.insertCell().textContent = cell;
     }

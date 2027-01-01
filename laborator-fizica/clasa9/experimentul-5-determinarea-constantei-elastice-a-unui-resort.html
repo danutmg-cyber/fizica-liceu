@@ -2753,6 +2753,16 @@ function mean(
 }
 
 
+// Stabilizăm doar pragurile de rotunjire și trunchiere ale baremului.
+// La egalitate, rotunjirea se face în modul, inclusiv pentru valori negative.
+function gradeDecimal(number, digits, truncateOnly = false) {
+    const factor = 10 ** digits;
+    const scaled = Math.abs(number) * factor;
+    const half = Math.round(scaled * 2) / 2;
+    const stable = Math.abs(scaled - half) <= 1e-10 ? half : scaled;
+    return Math.sign(number) * (truncateOnly ? Math.trunc(stable) : Math.round(stable)) / factor;
+}
+
 function acceptedPresentation(
     value,
     expectedValues,
@@ -2791,19 +2801,13 @@ function acceptedPresentation(
             return (
                 Math.abs(
                     value -
-                    round(
-                        expected,
-                        decimals
-                    )
+                    gradeDecimal(expected, decimals)
                 ) <
                 1e-9
                 ||
                 Math.abs(
                     value -
-                    truncate(
-                        expected,
-                        decimals
-                    )
+                    gradeDecimal(expected, decimals, true)
                 ) <
                 1e-9
             );
@@ -7547,93 +7551,15 @@ qs(
    FORMA FINALĂ
 ========================================================= */
 
-function finalExpressionValid(
-    text
-){
-
-    const normalized =
-        String(
-            text ||
-            ""
-        )
-            .replace(/,/g,".")
-            .replace(/\s+/g,"");
-
-
-    const hasPlusMinus =
-        normalized.includes(
-            "±"
-        )
-        ||
-        normalized.includes(
-            "+/-"
-        );
-
-
-    const hasUnit =
-        /n\/m/i.test(
-            normalized
-        );
-
-
-    const numbers =
-        (
-            normalized.match(
-                /-?\d+(?:\.\d+)?/g
-            )
-            ||
-            []
-        ).map(
-            Number
-        );
-
-
-    if(
-        !hasPlusMinus
-        ||
-        !hasUnit
-        ||
-        numbers.length <
-            2
-    ){
-
-        return false;
-
-    }
-
-
-    const studentMean =
-        calcValue(
-            "mean"
-        );
-
-
-    const studentUncertainty =
-        calcValue(
-            "uncertainty"
-        );
-
-
-    return (
-        numbers.some(
-            value =>
-                acceptedPresentation(
-                    value,
-                    studentMean,
-                    1
-                )
-        )
-        &&
-        numbers.some(
-            value =>
-                acceptedPresentation(
-                    value,
-                    studentUncertainty,
-                    1
-                )
-        )
-    );
-
+function finalExpressionValid(text) {
+    // „+/-” este un singur separator, nu un semn minus al incertitudinii.
+    const normalized = String(text || "").replace(/\s+/g, "").replace(/,/g, ".")
+        .replace(/\+\/[-−]/g, "±").replace(/^[^0-9±=]+[=≈]/u, "");
+    if (normalized.startsWith("(") !== normalized.includes(")")) return false;
+    const result = /^\(?(\d*\.?\d+)(?:N\/m)?±(\d*\.?\d+)\)?N\/m$/.exec(normalized);
+    if (!result) return false;
+    return Number(result[1]) === calcValue("mean") &&
+           Number(result[2]) === calcValue("uncertainty");
 }
 
 

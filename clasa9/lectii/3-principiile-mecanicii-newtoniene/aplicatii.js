@@ -8,8 +8,8 @@ window.antrenament=function(box,l,n,fisa=false){
  ['Accelerația (m/s²)',a,'F / m'],['Viteza la 3 s (m/s)',3*a,'a · t'],['Drumul în 3 s (m)',4.5*a,'at² / 2']],
  23:[`Două patinatoare de ${m+40} kg și ${2*(m+40)} kg se împing reciproc. Prima exercită asupra celei de-a doua o forță orizontală de ${(m+40)*a} N spre dreapta. Neglijează frecarea. Alege dreapta ca sens pozitiv.`,
  ['Forța asupra primei patinatoare pe axă (N)',-(m+40)*a,'Schimbă semnul forței.'],['Prima accelerație pe axă (m/s²)',-a,'Împarte reacțiunea la prima masă.'],['A doua accelerație pe axă (m/s²)',a/2,'Împarte acțiunea la a doua masă.']],
- 24:[`Un tren merge cu ${m+5} m/s față de sol. Un elev merge cu ${a} m/s față de tren.`,
- ['Viteza față de sol în sensul trenului (m/s)',m+5+a,'Adună vitezele.'],['Viteza față de sol la întoarcere (m/s)',m+5-a,'Scade vitezele.'],['Drumul față de tren în 4 s (m)',4*a,'Folosește viteza relativă.']],
+ 24:[`Un tren merge cu ${m+5} m/s față de sol. Un elev merge pe culoar cu ${a} m/s față de tren, mai întâi în sensul de mers al trenului, apoi în sens opus.`,
+ ['Viteza față de sol în sensul trenului (m/s)',m+5+a,'Adună vitezele.'],['Viteza față de sol la întoarcere (m/s)',m+5-a,'Scade vitezele.'],['Distanța parcursă pe culoar în 4 s (m)',4*a,'Folosește viteza relativă.']],
  25:[`Pe un plan orizontal tragi orizontal un bloc de ${m} kg cu ${2*m} N. Coeficientul de frecare statică este 0,4. Ia g = 10 m/s². Blocul este inițial în repaus.`,
  ['Normala (N)',10*m,'N = mg'],['Frecarea statică maximă (N)',4*m,'Înmulțește normala cu 0,4.'],['Frecarea efectivă (N)',2*m,'Sub prag, frecarea echilibrează tracțiunea.']],
  26:[`Un corp de ${m} kg alunecă spre dreapta pe un plan orizontal. Tracțiunea orizontală este ${5*m} N spre dreapta. Ia μ = 0,2 și g = 10 m/s².`,
@@ -34,7 +34,7 @@ window.antrenament=function(box,l,n,fisa=false){
  ['Rezultanta (N)',F,'Scade frecarea.'],['Accelerația (m/s²)',a,'F / m'],['Drumul în 4 s (m)',8*a,'at² / 2']]
  };
  const [q,...rows]=problems[l];
- box.innerHTML=`<h2>${fisa?'Autoverificare suplimentară · nr. '+n:'Exersează · seria '+n}</h2><p>${q}</p><small>Rotunjește doar rezultatele finale la două zecimale. Folosește π din calculator.</small>${rows.map(([label])=>`<label class="kin-row">${label}<input type="text" autocomplete="off"><span aria-live="polite"></span></label>`).join('')}<button type="button">Verifică</button> ${fisa?'':'<button type="button">Altă serie</button>'}`;
+ box.innerHTML=`<h2>${fisa?'Autoverificare suplimentară · nr. '+n:'Exersează · seria '+n}</h2><p>${q}</p><small>${Number(l)===24?'Alege sensul de mers al trenului ca sens pozitiv.':'Rotunjește doar rezultatele finale la două zecimale.'}</small>${rows.map(([label])=>`<label class="kin-row">${label}<input type="text" autocomplete="off"><span aria-live="polite"></span></label>`).join('')}<button type="button">Verifică</button> ${fisa?'':'<button type="button">Altă serie</button>'}`;
  const inputs=[...box.querySelectorAll('input')];
  inputs.forEach(el=>el.oninput=()=>el.nextElementSibling.textContent='');
  box.querySelector('button').onclick=()=>inputs.forEach((el,i)=>{

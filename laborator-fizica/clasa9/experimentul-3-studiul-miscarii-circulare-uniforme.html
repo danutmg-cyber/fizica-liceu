@@ -1850,7 +1850,7 @@ cât și trunchierea corectă.
 </li>
 
 <li>
-Folosește π = 3,14 în calcule.
+Poți folosi π ≈ 3,14 sau tasta π a calculatorului.
 </li>
 
 </ul>
@@ -3224,6 +3224,16 @@ function mean(
 }
 
 
+// Stabilizăm doar pragurile de rotunjire și trunchiere ale baremului.
+// La egalitate, rotunjirea se face în modul, inclusiv pentru valori negative.
+function gradeDecimal(number, digits, truncateOnly = false) {
+    const factor = 10 ** digits;
+    const scaled = Math.abs(number) * factor;
+    const half = Math.round(scaled * 2) / 2;
+    const stable = Math.abs(scaled - half) <= 1e-10 ? half : scaled;
+    return Math.sign(number) * (truncateOnly ? Math.trunc(stable) : Math.round(stable)) / factor;
+}
+
 function acceptedPresentation(
     value,
     expectedValues,
@@ -3262,19 +3272,13 @@ function acceptedPresentation(
             return (
                 Math.abs(
                     value -
-                    round(
-                        expected,
-                        decimals
-                    )
+                    gradeDecimal(expected, decimals)
                 ) <
                 1e-9
                 ||
                 Math.abs(
                     value -
-                    truncate(
-                        expected,
-                        decimals
-                    )
+                    gradeDecimal(expected, decimals, true)
                 ) <
                 1e-9
             );
@@ -5865,7 +5869,7 @@ qs(
 
 const PI_PENTRU_CALCULE = 3.14;
 
-function expectedCalculations(){
+function expectedCalculations(pi = PI_PENTRU_CALCULE){
 
     const radiusM =
         radiusCm() /
@@ -5898,7 +5902,7 @@ function expectedCalculations(){
 
     const omega =
         2 *
-        PI_PENTRU_CALCULE *
+        pi *
         frequency;
 
 
@@ -7068,11 +7072,13 @@ function verifySingleCalculation(
 
                 expectedValues:[
                     expected.omega,
+                    expectedCalculations(Math.PI).omega,
+                    2 * Math.PI * studentFrequency,
                     propagated
                 ],
 
                 hint:
-                    "Folosește ω = 2πf, cu π = 3,14.",
+                    "Folosește ω = 2πf. Poți folosi π ≈ 3,14 sau tasta π a calculatorului.",
 
                 specialHint:
                     value => {
@@ -7177,6 +7183,9 @@ function verifySingleCalculation(
 
                 expectedValues:[
                     expected.speed,
+                    expectedCalculations(Math.PI).speed,
+                    2 * Math.PI * calcValue("frequency") * studentRadius,
+                    2 * PI_PENTRU_CALCULE * calcValue("frequency") * studentRadius,
                     propagated
                 ],
 
@@ -7287,6 +7296,10 @@ function verifySingleCalculation(
 
                 expectedValues:[
                     expected.centripetal,
+                    expectedCalculations(Math.PI).centripetal,
+                    (2 * Math.PI * calcValue("frequency")) ** 2 * studentRadius,
+                    (2 * PI_PENTRU_CALCULE * calcValue("frequency")) ** 2 * studentRadius,
+                    calcValue("omega") ** 2 * studentRadius,
                     propagated
                 ],
 
@@ -7767,105 +7780,15 @@ qs(
    VALIDAREA FORMEI FINALE
 ========================================================= */
 
-function finalExpressionValid(
-    text
-){
-
-    const normalized =
-        String(
-            text ||
-            ""
-        )
-            .replace(/,/g,".")
-            .replace(/\s+/g,"");
-
-
-    const hasPlusMinus =
-        normalized.includes(
-            "±"
-        )
-        ||
-        normalized.includes(
-            "+/-"
-        );
-
-
-    const hasUnit =
-        /s$/i.test(
-            normalized
-        )
-        ||
-        /\)s/i.test(
-            normalized
-        );
-
-
-    const numbers =
-        (
-            normalized.match(
-                /-?\d+(?:\.\d+)?/g
-            )
-            ||
-            []
-        ).map(
-            Number
-        );
-
-
-    if(
-        !hasPlusMinus
-        ||
-        !hasUnit
-        ||
-        numbers.length <
-            2
-    ){
-
-        return false;
-
-    }
-
-
-    const studentMean =
-        calcValue(
-            "mean-period"
-        );
-
-
-    const studentUncertainty =
-        calcValue(
-            "uncertainty"
-        );
-
-
-    const meanPresent =
-        numbers.some(
-            value =>
-                acceptedPresentation(
-                    value,
-                    studentMean,
-                    3
-                )
-        );
-
-
-    const uncertaintyPresent =
-        numbers.some(
-            value =>
-                acceptedPresentation(
-                    value,
-                    studentUncertainty,
-                    3
-                )
-        );
-
-
-    return (
-        meanPresent
-        &&
-        uncertaintyPresent
-    );
-
+function finalExpressionValid(text) {
+    // „+/-” este un singur separator, nu un semn minus al incertitudinii.
+    const normalized = String(text || "").replace(/\s+/g, "").replace(/,/g, ".")
+        .replace(/\+\/[-−]/g, "±").replace(/^[^0-9±=]+[=≈]/u, "");
+    if (normalized.startsWith("(") !== normalized.includes(")")) return false;
+    const result = /^\(?(\d*\.?\d+)(?:s)?±(\d*\.?\d+)\)?s$/.exec(normalized);
+    if (!result) return false;
+    return Number(result[1]) === calcValue("mean-period") &&
+           Number(result[2]) === calcValue("uncertainty");
 }
 
 
@@ -9721,7 +9644,7 @@ f = 1/T̄
 
 <br><br>
 
-ω = 2πf
+ω = 2πf (π ≈ 3,14 sau tasta π a calculatorului)
 
 <br><br>
 

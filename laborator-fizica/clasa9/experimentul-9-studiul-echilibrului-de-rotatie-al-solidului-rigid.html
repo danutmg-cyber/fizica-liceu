@@ -2860,6 +2860,16 @@ function mean(
 }
 
 
+// Stabilizăm doar pragurile de rotunjire și trunchiere ale baremului.
+// La egalitate, rotunjirea se face în modul, inclusiv pentru valori negative.
+function gradeDecimal(number, digits, truncateOnly = false) {
+    const factor = 10 ** digits;
+    const scaled = Math.abs(number) * factor;
+    const half = Math.round(scaled * 2) / 2;
+    const stable = Math.abs(scaled - half) <= 1e-10 ? half : scaled;
+    return Math.sign(number) * (truncateOnly ? Math.trunc(stable) : Math.round(stable)) / factor;
+}
+
 function acceptedPresentation(
     value,
     expectedValues,
@@ -2898,19 +2908,13 @@ function acceptedPresentation(
             return (
                 Math.abs(
                     value -
-                    round(
-                        expected,
-                        decimals
-                    )
+                    gradeDecimal(expected, decimals)
                 ) <
                 1e-10
                 ||
                 Math.abs(
                     value -
-                    truncate(
-                        expected,
-                        decimals
-                    )
+                    gradeDecimal(expected, decimals, true)
                 ) <
                 1e-10
             );
@@ -7865,7 +7869,7 @@ function renderMomentSummary(){
         <div class="moment-bar-wrap">
 
             <div class="moment-bar-value">
-                ${averageM1.toFixed(4)} N·m
+                ${gradeDecimal(averageM1, 4).toFixed(4)} N·m
             </div>
 
             <div
@@ -7892,7 +7896,7 @@ function renderMomentSummary(){
         <div class="moment-bar-wrap">
 
             <div class="moment-bar-value">
-                ${averageM2.toFixed(4)} N·m
+                ${gradeDecimal(averageM2, 4).toFixed(4)} N·m
             </div>
 
             <div
@@ -9176,7 +9180,7 @@ qs(
                 </span>
 
                 <strong>
-                    ${Number(c.averageMoment1Nm).toFixed(4)}
+                    ${gradeDecimal(Number(c.averageMoment1Nm), 4).toFixed(4)}
                     N·m
                 </strong>
 
@@ -9190,7 +9194,7 @@ qs(
                 </span>
 
                 <strong>
-                    ${Number(c.averageMoment2Nm).toFixed(4)}
+                    ${gradeDecimal(Number(c.averageMoment2Nm), 4).toFixed(4)}
                     N·m
                 </strong>
 
@@ -9803,12 +9807,12 @@ Rezultate finale
 
 <tr>
 <td>Moment mediu stânga</td>
-<td>${Number(c.averageMoment1Nm).toFixed(4)} N·m</td>
+<td>${gradeDecimal(Number(c.averageMoment1Nm), 4).toFixed(4)} N·m</td>
 </tr>
 
 <tr>
 <td>Moment mediu dreapta</td>
-<td>${Number(c.averageMoment2Nm).toFixed(4)} N·m</td>
+<td>${gradeDecimal(Number(c.averageMoment2Nm), 4).toFixed(4)} N·m</td>
 </tr>
 
 <tr>

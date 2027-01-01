@@ -2202,7 +2202,7 @@ Se acceptă rotunjirea sau trunchierea corectă.
 </li>
 
 <li>
-Nu rotunji excesiv rezultatele intermediare.
+Pentru unghiurile în grade folosește modul DEG. Dacă transformi în radiani, se acceptă atât π ≈ 3,14, cât și tasta π a calculatorului. Pentru mgh folosește înălțimea din tabel. Nu rotunji excesiv rezultatele intermediare.
 </li>
 
 </ul>
@@ -3012,6 +3012,16 @@ function quantize(
 }
 
 
+// Stabilizăm doar pragurile de rotunjire și trunchiere ale baremului.
+// La egalitate, rotunjirea se face în modul, inclusiv pentru valori negative.
+function gradeDecimal(number, digits, truncateOnly = false) {
+    const factor = 10 ** digits;
+    const scaled = Math.abs(number) * factor;
+    const half = Math.round(scaled * 2) / 2;
+    const stable = Math.abs(scaled - half) <= 1e-10 ? half : scaled;
+    return Math.sign(number) * (truncateOnly ? Math.trunc(stable) : Math.round(stable)) / factor;
+}
+
 function acceptedPresentation(
     value,
     expectedValues,
@@ -3050,19 +3060,13 @@ function acceptedPresentation(
             return (
                 Math.abs(
                     value -
-                    round(
-                        expected,
-                        decimals
-                    )
+                    gradeDecimal(expected, decimals)
                 ) <
                 1e-9
                 ||
                 Math.abs(
                     value -
-                    truncate(
-                        expected,
-                        decimals
-                    )
+                    gradeDecimal(expected, decimals, true)
                 ) <
                 1e-9
             );
@@ -6885,20 +6889,20 @@ qs(
    VALORI DE CALCUL
 ========================================================= */
 
-function angleRad(){
+function angleRad(pi = Math.PI){
 
     return (
         state.set.visible
             .angleDeg
         *
-        Math.PI /
+        pi /
         180
     );
 
 }
 
 
-function expectedFriction(){
+function expectedFriction(pi = Math.PI){
 
     return (
         measuredTension()
@@ -6906,7 +6910,7 @@ function expectedFriction(){
         measuredMass() *
         G *
         Math.sin(
-            angleRad()
+            angleRad(pi)
         )
     );
 
@@ -6914,7 +6918,7 @@ function expectedFriction(){
 
 
 function expectedRow(
-    index
+    index, pi = Math.PI
 ){
 
     const reading =
@@ -6941,7 +6945,7 @@ function expectedRow(
 
 
     const lf =
-        -expectedFriction() *
+        -expectedFriction(pi) *
         reading.distanceM;
 
 
@@ -7677,7 +7681,7 @@ function verifySingleCalculation(
                 key,
 
                 expectedValues:[
-                    expected
+                    expected, expectedFriction(3.14)
                 ],
 
                 hint:
@@ -7894,7 +7898,7 @@ function verifySingleCalculation(
                 key,
 
                 expectedValues:[
-                    exact,
+                    exact, expectedRow(index, 3.14).lf,
                     propagated
                 ],
 
@@ -8007,7 +8011,7 @@ function verifySingleCalculation(
                 key,
 
                 expectedValues:[
-                    exact,
+                    exact, expectedRow(index, 3.14).lrez,
                     propagated
                 ],
 
@@ -8475,7 +8479,7 @@ function renderComparisonSummary(){
             </span>
 
             <strong>
-                ${metrics.meanKineticDifferenceJ.toFixed(3)}
+                ${gradeDecimal(metrics.meanKineticDifferenceJ, 3).toFixed(3)}
                 J
             </strong>
 
@@ -8490,7 +8494,7 @@ function renderComparisonSummary(){
             </span>
 
             <strong>
-                ${metrics.meanMechanicalDifferenceJ.toFixed(3)}
+                ${gradeDecimal(metrics.meanMechanicalDifferenceJ, 3).toFixed(3)}
                 J
             </strong>
 
@@ -9853,7 +9857,7 @@ qs(
                 </span>
 
                 <strong>
-                    ${metrics.meanKineticDifferenceJ.toFixed(3)}
+                    ${gradeDecimal(metrics.meanKineticDifferenceJ, 3).toFixed(3)}
                     J
                 </strong>
 
@@ -9867,7 +9871,7 @@ qs(
                 </span>
 
                 <strong>
-                    ${metrics.meanMechanicalDifferenceJ.toFixed(3)}
+                    ${gradeDecimal(metrics.meanMechanicalDifferenceJ, 3).toFixed(3)}
                     J
                 </strong>
 
@@ -10493,12 +10497,12 @@ Compararea teoremelor
 
 <tr>
 <td>Abaterea medie |ΔEc − Lrez|</td>
-<td>${metrics.meanKineticDifferenceJ.toFixed(3)} J</td>
+<td>${gradeDecimal(metrics.meanKineticDifferenceJ, 3).toFixed(3)} J</td>
 </tr>
 
 <tr>
 <td>Abaterea medie |ΔEm − Lf|</td>
-<td>${metrics.meanMechanicalDifferenceJ.toFixed(3)} J</td>
+<td>${gradeDecimal(metrics.meanMechanicalDifferenceJ, 3).toFixed(3)} J</td>
 </tr>
 
 </table>

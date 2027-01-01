@@ -2,6 +2,12 @@
 (()=>{
  const $=id=>document.getElementById(id),nr=$('nr'),sheet=document.body.dataset.sheet;
  const fmt=x=>x.toLocaleString('ro',{maximumFractionDigits:2});
+ // Cele două valori pentru un multiplu al lui π, înainte de rotunjirea finală.
+ const cuPi=factor=>[factor*3.14,factor*Math.PI];
+ const accepta=(raspuns,referinta)=>{
+  const valori=Array.isArray(referinta)?referinta:[referinta];
+  return valori.some(v=>Math.abs(raspuns-v)<=.005000001);
+ };
  function problems(n){
   n=1+(n-1+({50:0,51:7,"51b":15,"51c":23}[sheet]))%32;
   const a=2+n/10,m=n+2,v=4+n/10,R=6400,h=200+25*n,r=R+h,mu=398600;
@@ -18,16 +24,16 @@
    ['Raportul distanțelor afeliu / periheliu',3,'Împarte distanța mai mare la cea mică.'],['Viteza la afeliu (km/s)',v,'Produsul dintre distanță și viteză este același la cele două extreme.']];
   const circular=['Orbită circulară',`Raza planetei este 6 400 km, altitudinea satelitului este ${h} km, iar parametrul gravitațional este 398 600 km³/s².`,
    ['Raza orbitei (km)',r,'Adună raza planetei și altitudinea.'],['Viteza orbitală (km/s)',speed,'Extrage rădăcina pătrată din raportul dintre parametrul gravitațional și raza orbitei.']];
-  const time=['Perioada orbitală',`Un satelit se mișcă uniform pe un cerc de rază ${r} km cu viteza de 7,5 km/s. Folosește π din calculator.`,
-   ['Lungimea orbitei (km)',2*Math.PI*r,'Circumferința este 2πr.'],['Perioada (min)',2*Math.PI*r/450,'Împarte lungimea la viteză, apoi transformă secundele în minute.']];
+  const time=['Perioada orbitală',`Un satelit se mișcă uniform pe un cerc de rază ${r} km cu viteza de 7,5 km/s. Poți folosi π ≈ 3,14 sau tasta π a calculatorului.`,
+   ['Lungimea orbitei (km)',cuPi(2*r),'Circumferința este 2πr.'],['Perioada (min)',cuPi(2*r/450),'Împarte lungimea la viteză, apoi transformă secundele în minute.']];
   const escape=['Viteza de eliberare',`Viteza circulară la suprafața unei planete ideale este ${fmt(v)} km/s. Neglijează atmosfera și rotația planetei.`,
    ['Prima viteză cosmică (m/s)',1000*v,'Un kilometru are 1 000 m.'],['A doua viteză cosmică (km/s)',Math.SQRT2*v,'Înmulțește viteza circulară cu radical din 2.']];
   const energy=['Energia pe orbită circulară',`Un satelit de ${m*100} kg are viteza de 7 km/s. Energia potențială este zero la infinit. Exprimă energiile în MJ.`,
    ['Energia cinetică (MJ)',2450*m,'Folosește viteza în m/s și împarte rezultatul în jouli la un milion.'],['Energia mecanică (MJ)',-2450*m,'Energia potențială este opusul dublului energiei cinetice.']];
   const weight=['Atracția gravitațională',`Un satelit de ${100*m} kg se află la distanța de două raze planetare de centru. La suprafață intensitatea câmpului este 10 N/kg.`,
    ['Intensitatea la satelit (N/kg)',2.5,'La distanță dublă intensitatea scade de patru ori.'],['Forța gravitațională (N)',250*m,'Înmulțește masa cu intensitatea locală.']];
-  const sync=['Satelit sincron',`O planetă se rotește în ${m} ore. Satelitul sincron are o orbită circulară de rază ${m*1200} km. Folosește π din calculator.`,
-   ['Perioada (s)',m*3600,'Transformă orele în secunde.'],['Viteza (km/s)',2*Math.PI/3,'Împarte circumferința orbitei la perioadă.']];
+  const sync=['Satelit sincron',`O planetă se rotește în ${m} ore. Satelitul sincron are o orbită circulară de rază ${m*1200} km. Poți folosi π ≈ 3,14 sau tasta π a calculatorului.`,
+   ['Perioada (s)',m*3600,'Transformă orele în secunde.'],['Viteza (km/s)',cuPi(2/3),'Împarte circumferința orbitei la perioadă.']];
   return {'50':[spin,ellipse,areas,momentum,kepler],'51':[circular,time,escape,energy,weight],'51b':[time,weight,momentum,energy,sync],'51c':[ellipse,kepler,circular,escape,spin]}[sheet];
  }
  const session=window.sesiuneFisa(nr);
@@ -60,7 +66,7 @@
   let score=0;
   for(const [input,value,hint,out] of fields){
    const s=input.value.trim().replace(',','.').replace('−','-');
-   const ok=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)&&Math.abs(Number(s)-value)<=.005000001;
+   const ok=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)&&accepta(Number(s),value);
    if(ok)score++;
    out.textContent=ok?'✓ Corect':s?'Reîncearcă. '+hint:'Completează răspunsul.';
   }

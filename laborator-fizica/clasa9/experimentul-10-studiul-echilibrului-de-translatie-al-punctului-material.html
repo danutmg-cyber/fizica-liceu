@@ -456,6 +456,7 @@ normalizat la ordinul de mărime al forțelor din montaj.
 </div>
 
 <p>
+Pentru unghiurile în grade folosește modul DEG. Dacă transformi în radiani, se acceptă atât π ≈ 3,14, cât și tasta π a calculatorului. În simulare, masele sunt disponibile în trepte de 5 g, de la 40 g. Aceste limite pot contribui la o rezultantă nenulă.<br>
 Rotunjire: F₁, F₂, F₃, Rₓ, Rᵧ și |R⃗| la <strong>3 zecimale</strong>;
 ε și ε̄ la <strong>2 zecimale</strong>.
 Se acceptă și trunchierea corectă.
@@ -592,14 +593,24 @@ const num=x=>globalThis.PhysicsInput.parseNumber(x ?? "");
 const rnd=(x,d=2)=>Math.round((x+Number.EPSILON)*10**d)/10**d;
 const trunc=(x,d)=>Math.trunc(x*10**d)/10**d;
 const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
-const rad=d=>d*Math.PI/180;
+const rad=(d,pi=Math.PI)=>d*pi/180;
 const norm=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const makeId=p=>`${p}-${crypto?.randomUUID?.()||Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,9).toUpperCase()}`;
+
+// Stabilizăm doar pragurile de rotunjire și trunchiere ale baremului.
+// La egalitate, rotunjirea se face în modul, inclusiv pentru valori negative.
+function gradeDecimal(number, digits, truncateOnly = false) {
+    const factor = 10 ** digits;
+    const scaled = Math.abs(number) * factor;
+    const half = Math.round(scaled * 2) / 2;
+    const stable = Math.abs(scaled - half) <= 1e-10 ? half : scaled;
+    return Math.sign(number) * (truncateOnly ? Math.trunc(stable) : Math.round(stable)) / factor;
+}
 
 function accepted(v,e,d){
   if(!Number.isFinite(v))return false;
   const a=Array.isArray(e)?e:[e];
-  return a.some(x=>Number.isFinite(x)&&(Math.abs(v-rnd(x,d))<1e-10||Math.abs(v-trunc(x,d))<1e-10));
+  return a.some(x=>Number.isFinite(x)&&(Math.abs(v-gradeDecimal(x, d))<1e-10||Math.abs(v-gradeDecimal(x, d, true))<1e-10));
 }
 
 const state={
@@ -1006,11 +1017,11 @@ function renderCalcBlocks(){
  }).join("");
 }
 
-function expected(i){
+function expected(i,pi=Math.PI){
  const r=state.readings[i];
  const F1=r.massLeftG/1000*G,F2=r.massRightG/1000*G,F3=r.massCenterG/1000*G;
- const Rx=F2*Math.cos(rad(r.betaDeg))-F1*Math.cos(rad(r.alphaDeg));
- const Ry=F1*Math.sin(rad(r.alphaDeg))+F2*Math.sin(rad(r.betaDeg))-F3;
+ const Rx=F2*Math.cos(rad(r.betaDeg,pi))-F1*Math.cos(rad(r.alphaDeg,pi));
+ const Ry=F1*Math.sin(rad(r.alphaDeg,pi))+F2*Math.sin(rad(r.betaDeg,pi))-F3;
  const R=Math.hypot(Rx,Ry),ref=(F1+F2+F3)/3,E=R/ref*100;
  return {F1,F2,F3,Rx,Ry,R,ref,E};
 }
@@ -1050,7 +1061,7 @@ function verify(k){
  else if(k.startsWith("rx-")){
    const i=Number(k.split("-")[1]),r=state.readings[i],e=expected(i);
    const pf=value(f2(i))*Math.cos(rad(r.betaDeg))-value(f1(i))*Math.cos(rad(r.alphaDeg));
-   ok=validate(k,[e.Rx,pf],"Reverifică semnele și componentele pe Ox.",v=>{
+   ok=validate(k,[e.Rx,expected(i,3.14).Rx,pf],"Reverifică semnele și componentele pe Ox.",v=>{
      const sum=value(f2(i))*Math.cos(rad(r.betaDeg))+value(f1(i))*Math.cos(rad(r.alphaDeg));
      if(accepted(v,sum,3))return "Componentele orizontale au sensuri opuse; ele se scad.";
    });
@@ -1059,7 +1070,7 @@ function verify(k){
  else if(k.startsWith("ry-")){
    const i=Number(k.split("-")[1]),r=state.readings[i],e=expected(i);
    const pf=value(f1(i))*Math.sin(rad(r.alphaDeg))+value(f2(i))*Math.sin(rad(r.betaDeg))-value(f3(i));
-   ok=validate(k,[e.Ry,pf],"Reverifică componentele verticale și semnul lui F₃.",v=>{
+   ok=validate(k,[e.Ry,expected(i,3.14).Ry,pf],"Reverifică componentele verticale și semnul lui F₃.",v=>{
      const wrong=value(f1(i))*Math.cos(rad(r.alphaDeg))+value(f2(i))*Math.cos(rad(r.betaDeg))-value(f3(i));
      if(accepted(v,wrong,3))return "Pe Oy se folosesc componentele cu sinus deoarece unghiurile sunt măsurate față de orizontală.";
    });
@@ -1067,7 +1078,7 @@ function verify(k){
 
  else if(k.startsWith("res-")){
    const i=Number(k.split("-")[1]),e=expected(i),prop=Math.hypot(value(rx(i)),value(ry(i)));
-   ok=validate(k,[e.R,prop],"Folosește |R⃗|=√(Rₓ²+Rᵧ²).",v=>{
+   ok=validate(k,[e.R,expected(i,3.14).R,prop],"Folosește |R⃗|=√(Rₓ²+Rᵧ²).",v=>{
      if(accepted(v,value(rx(i))+value(ry(i)),3))return "Componentele perpendiculare nu se adună algebric; folosește teorema lui Pitagora.";
      if(v<0)return "Modulul unui vector nu poate fi negativ.";
    });
@@ -1077,7 +1088,7 @@ function verify(k){
    const i=Number(k.split("-")[1]),e=expected(i);
    const ref=(value(f1(i))+value(f2(i))+value(f3(i)))/3;
    const prop=value(res(i))/ref*100;
-   ok=validate(k,[e.E,prop],"Folosește |R⃗| împărțit la media celor trei forțe și înmulțește cu 100%.",v=>{
+   ok=validate(k,[e.E,expected(i,3.14).E,prop],"Folosește |R⃗| împărțit la media celor trei forțe și înmulțește cu 100%.",v=>{
      if(accepted(v,value(res(i))/ref,2))return "Lipsește factorul 100 pentru exprimarea procentuală.";
      if(v<0)return "Abaterea normalizată nu poate fi negativă.";
    });
@@ -1086,7 +1097,7 @@ function verify(k){
  else if(k==="mean-error"){
    const vals=[0,1,2,3].map(i=>value(err(i)));
    const prop=avg(vals),exact=avg([0,1,2,3].map(i=>expected(i).E));
-   ok=validate(k,[exact,prop],"Calculează media aritmetică a celor patru valori ε.",v=>{
+   ok=validate(k,[exact,avg([0,1,2,3].map(i=>expected(i,3.14).E)),prop],"Calculează media aritmetică a celor patru valori ε.",v=>{
      if(accepted(v,vals.reduce((a,b)=>a+b,0),2))return "Ai calculat suma, dar nu ai împărțit la 4.";
    });
  }
@@ -1165,7 +1176,7 @@ function renderChart(){
  const F=avg(rows.map(x=>(x.force1N+x.force2N+x.force3N)/3));
  const max=Math.max(F,.001);
  $("[data-bars]").innerHTML=`
- <div class="bar-wrap"><strong>${R.toFixed(3)} N</strong><div class="bar" style="height:${Math.max(5,R/max*180)}px"></div><span>|R⃗| mediu</span></div>
+ <div class="bar-wrap"><strong>${gradeDecimal(R, 3).toFixed(3)} N</strong><div class="bar" style="height:${Math.max(5,R/max*180)}px"></div><span>|R⃗| mediu</span></div>
  <div class="bar-wrap"><strong>${F.toFixed(3)} N</strong><div class="bar ref" style="height:180px"></div><span>forță medie caracteristică</span></div>`;
  $("[data-chart]").hidden=false;
 }
@@ -1301,7 +1312,7 @@ $("[data-evaluation]").onsubmit=async e=>{
  $("[data-results]").innerHTML=`
  <div class="result-card"><span>Elev</span><strong>${esc(state.session.studentName)}</strong></div>
  <div class="result-card"><span>Clasa / nr.</span><strong>${esc(state.session.studentClass)} / ${state.session.catalogNumber}</strong></div>
- <div class="result-card"><span>|R⃗| mediu</span><strong>${Number(c.meanResultantN).toFixed(3)} N</strong></div>
+ <div class="result-card"><span>|R⃗| mediu</span><strong>${gradeDecimal(Number(c.meanResultantN), 3).toFixed(3)} N</strong></div>
  <div class="result-card"><span>ε̄</span><strong>${Number(c.meanNormalizedResidualPercent).toFixed(2)} %</strong></div>
  <div class="result-card"><span>Evaluare</span><strong>${score}/4</strong></div>
  <div class="result-card"><span>Set</span><strong>${esc(state.set.id)}</strong></div>`;
@@ -1369,7 +1380,7 @@ const c=state.notebook.calculations,a=state.notebook.activity;
  <table><tr><th>Nr.</th><th>m₁ g</th><th>m₂ g</th><th>m₃ g</th><th>α°</th><th>β°</th><th>F₁ N</th><th>F₂ N</th><th>F₃ N</th><th>Rₓ N</th><th>Rᵧ N</th><th>|R| N</th><th>ε %</th></tr>${rows}</table>
 
  <h2>Rezultat final</h2>
- <p><b>|R⃗| mediu:</b> ${c.meanResultantN.toFixed(3)} N<br>
+ <p><b>|R⃗| mediu:</b> ${gradeDecimal(c.meanResultantN, 3).toFixed(3)} N<br>
  <b>ε̄:</b> ${c.meanNormalizedResidualPercent.toFixed(2)} %<br>
  <b>Evaluare conceptuală:</b> ${state.evaluation.score}/4</p>
 

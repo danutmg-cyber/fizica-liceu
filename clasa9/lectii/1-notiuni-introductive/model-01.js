@@ -90,7 +90,17 @@ all('form[data-key]').forEach(form=>{
  numericKeys(input,Number(form.dataset.key)<0);
  input.oninput=()=>out.textContent='';
  form.onsubmit=e=>{
-  e.preventDefault();const value=number(input.value),ok=value!==null&&Math.abs(value-Number(form.dataset.key))<1e-10;
+  e.preventDefault();const value=number(input.value);
+  const expectedDecimals=form.dataset.decimals;
+  const writtenDecimals=(input.value.trim().split(/[.,]/)[1]||'').length;
+  const correctValue=value!==null && value===Number(form.dataset.key);
+  const correctPrecision=expectedDecimals===undefined || writtenDecimals===Number(expectedDecimals);
+  const ok=correctValue && correctPrecision;
+  if(correctValue && !correctPrecision){
+   out.classList.add('bad');
+   out.textContent='Valoarea este corectă. Respectă precizia cerută. Zerourile finale după virgulă sunt semnificative.';
+   return;
+  }
   out.classList.toggle('bad',!ok);
   out.textContent=value===null?'Scrie o valoare numerică.':(ok?'Corect. ':'Mai încearcă. ')+form.dataset.hint;
  };

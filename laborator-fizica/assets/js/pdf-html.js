@@ -76,8 +76,28 @@
         return "";
     }
 
-    function htmlToLines(reportHtml){
+    function htmlToLines(reportHtml, class9 = false){
         const doc = new DOMParser().parseFromString(String(reportHtml ?? ""), "text/html");
+        // Raportul text are font ASCII. Păstrăm notația și rândurile formulelor.
+        if(class9){
+            for(const formula of doc.querySelectorAll(".formula")){
+                for(const node of formula.querySelectorAll("sub, sup")){
+                    node.replaceWith((node.tagName === "SUP" ? "^" : "_") + clean(node.textContent));
+                }
+                for(const br of formula.querySelectorAll("br")) br.replaceWith("\u000c");
+                const block = doc.createDocumentFragment();
+                for(const raw of formula.textContent.split("\u000c")){
+                    const text = clean(raw);
+                    if(!text) continue;
+                    const line = doc.createElement("p");
+                    line.textContent = text.replace(/Fℓ/g, "F * l").replace(/ℓ/g, "l")
+                        .replace(/′/g, "'").replace(/([a-zA-Zμη])\u0304/g, "$1_med")
+                        .replace(/([A-Z])\u20d7/g, "vec($1)").replace(/ᵧ/g, "_y");
+                    block.append(line);
+                }
+                formula.replaceWith(block);
+            }
+        }
         const lines = [];
         const trailing = collect(doc.body, lines);
 
@@ -115,7 +135,7 @@
             throw new Error("Modulul PDF local (pdf-local.js) nu este încărcat.");
         }
 
-        const lines = htmlToLines(reportHtml);
+        const lines = htmlToLines(reportHtml, Boolean(options.class9Evaluation));
 
         if(!lines.some(Boolean)){
             throw new Error("Raportul nu conține text.");

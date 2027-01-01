@@ -1,6 +1,12 @@
 'use strict';
 window.antrenament = function(box,l,n,fisa=false){
  const u=n+3,t=2+n%4,a=1+n%3,r=n+1,v=u+a*t,d=u*t+a*t*t/2;
+ // Cele două valori pentru un multiplu al lui π, înainte de rotunjirea finală.
+ const cuPi=factor=>[factor*3.14,factor*Math.PI];
+ const accepta=(raspuns,referinta)=>{
+  const valori=Array.isArray(referinta)?referinta:[referinta];
+  return valori.some(v=>Math.abs(raspuns-v)<=.005000001);
+ };
  const problems={
  6:[`Un tren se deplasează cu ${u} m/s față de sol. Un elev merge în tren cu 1 m/s în același sens timp de ${t} s.`,
  ['Viteza față de sol (m/s)',u+1,'Adună vitezele.'],['Drumul față de sol (m)',(u+1)*t,'(v + 1) · t'],['Drumul față de tren (m)',t,'1 · t']],
@@ -25,23 +31,23 @@ window.antrenament = function(box,l,n,fisa=false){
  16:[`Pe graficul v(t), o dreaptă unește (0 s, ${u} m/s) și (${t} s, ${v} m/s).`,
  ['Panta (m/s²)',a,'Δv / Δt'],['Viteza medie (m/s)',(u+v)/2,'(v₀ + v) / 2'],['Aria trapezului (m)',d,'Viteza medie înmulțită cu durata']],
  17:[`O roată efectuează ${u} rotații uniforme în ${u*t} s.`,
- ['Perioada (s)',t,'Δt / N'],['Frecvența (Hz)',1/t,'1 / T'],['Unghiul total (rad)',2*Math.PI*u,'2πN']],
+ ['Perioada (s)',t,'Δt / N'],['Frecvența (Hz)',1/t,'1 / T'],['Unghiul total (rad)',cuPi(2*u),'2πN']],
  18:[`Un disc se rotește uniform cu ω = ${u} rad/s. φ₀ = 1 rad, R = ${r} cm.`,
  [`Δφ în ${t} s (rad)`,u*t,'ωt'],['Coordonata unghiulară finală fără reducere (rad)',1+u*t,'φ₀ + Δφ'],['Viteza la periferie (cm/s)',u*r,'ωR']],
  19:[`Un mobil descrie uniform un cerc cu R = ${r} m și v = ${2*r} m/s.`,
  ['ω (rad/s)',2,'v / R'],['Accelerația centripetă (m/s²)',4*r,'v² / R'],['Accelerația la viteză dublă, aceeași rază (m/s²)',16*r,'Înlocuiește v cu 2v.']],
  20:[`Pentru 10 rotații uniforme se măsoară ${u} s. Raza este ${r} cm.`,
- ['Perioada (s)',u/10,'Δt / N'],['Frecvența (Hz)',10/u,'N / Δt'],['Viteza liniară (cm/s)',20*Math.PI*r/u,'2πR / T']],
+ ['Perioada (s)',u/10,'Δt / N'],['Frecvența (Hz)',10/u,'N / Δt'],['Viteza liniară (cm/s)',cuPi(20*r/u),'2πR / T']],
   '20c':[`Un mobil pleacă din repaus, accelerează cu ${a} m/s² timp de ${u} s, apoi continuă uniform încă 2 s.`,
  ['Viteza la schimbarea regimului (m/s)',a*u,'at'],['Primul drum (m)',a*u*u/2,'at² / 2'],['Drumul total (m)',a*u*u/2+2*a*u,'Adaugă drumul în MRU.']]
  };
  const [q,...rows]=problems[l];
- box.innerHTML=`<h2>${fisa?'Autoverificare suplimentară · nr. '+n:'Exersează · seria '+n}</h2><p>${q}</p><small>Rotunjește doar rezultatele finale la două zecimale. Folosește π din calculator.</small>${rows.map(([label])=>`<label class="kin-row">${label}<input type="text" autocomplete="off"><span aria-live="polite"></span></label>`).join('')}<button type="button">Verifică</button> ${fisa?'':'<button type="button">Altă serie</button>'}`;
+ box.innerHTML=`<h2>${fisa?'Autoverificare suplimentară · nr. '+n:'Exersează · seria '+n}</h2><p>${q}</p><small>Rotunjește doar rezultatele finale la două zecimale.${[17,20].includes(Number(l))?' Poți folosi π ≈ 3,14 sau tasta π a calculatorului.':''}</small>${rows.map(([label])=>`<label class="kin-row">${label}<input type="text" autocomplete="off"><span aria-live="polite"></span></label>`).join('')}<button type="button">Verifică</button> ${fisa?'':'<button type="button">Altă serie</button>'}`;
  const inputs=[...box.querySelectorAll('input')];
  inputs.forEach(el=>el.oninput=()=>el.nextElementSibling.textContent='');
  box.querySelector('button').onclick=()=>inputs.forEach((el,i)=>{
  const s=el.value.trim().replace(',','.').replace('−','-');
- const ok=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)&&Math.abs(+s-rows[i][1])<=.005000001;
+ const ok=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)&&accepta(Number(s),rows[i][1]);
  el.nextElementSibling.textContent=ok?'✓ Corect':s?'Reîncearcă. '+rows[i][2]:'Completează.';
  });
  if(!fisa)box.lastElementChild.onclick=()=>window.antrenament(box,l,n%32+1);
